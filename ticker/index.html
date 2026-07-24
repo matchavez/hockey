@@ -135,14 +135,14 @@ const POLL_MS  = 12000;             // box-score poll cadence
    phase-based so the LONGER window still sends FEWER requests to esportsdesk than the
    old flat rate did -- protecting the secondary goal of not hammering the league host:
      more than 20 min before start  -> PREGAME_POLL_MS
-     start-20min .. start+4h        -> normal cadence (unchanged live window)
-     after start+4h                 -> stop for good
-   4h past scheduled start covers a 20-minute-late puck drop plus overtime and a shootout
-   with roughly an hour to spare. If no scheduled start can be resolved (?g= forced with
+     start-20min .. start+3h15m     -> normal cadence (unchanged live window)
+     after start+3h15m              -> stop for good
+   3h15m past scheduled start covers a 20-minute-late puck drop plus overtime and a shootout
+   with about ten minutes to spare. If no scheduled start can be resolved (?g= forced with
    no manifest record) it falls back to a load-anchored NO_START_CAP_MS.  */
 const PREGAME_POLL_MS = 120000;
 const FAST_LEAD_MS    = 20*60*1000;
-const WINDOW_AFTER_MS = 4*3600*1000;   // hard stop, measured from SCHEDULED START
+const WINDOW_AFTER_MS = 3.25*3600*1000;   // hard stop from SCHEDULED START (Mat 2026-07-25: back to the 3h15m he ran before)
 const NO_START_CAP_MS = 5*3600*1000;   // fallback cap when no scheduled start is known
 
 function scheduledStartMs(){
@@ -166,7 +166,7 @@ function runPollLoop(loadedAt, doTick){
   const delay = nextPollDelay(loadedAt);
   if(delay === null){
     try{ window.__DIAG.pollStoppedAt = Date.now(); }catch(e){}
-    diagLog("stop","poll window closed ("+(scheduledStartMs()===null?"no scheduled start resolved, 5h since load":"4h past scheduled start")+") -- no further polling");
+    diagLog("stop","poll window closed ("+(scheduledStartMs()===null?"no scheduled start resolved, 5h since load":"3h15m past scheduled start")+") -- no further polling");
     return;
   }
   setTimeout(()=>{ Promise.resolve().then(doTick).catch(()=>{}).then(()=>runPollLoop(loadedAt, doTick)); }, delay);
