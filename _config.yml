@@ -3,3 +3,4 @@ exclude:
   - cloudflare.md
   - playoff-readiness.md
   - warehouse-audit.md
+  - deferred.md

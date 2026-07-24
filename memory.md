@@ -22,6 +22,12 @@ works. README's images live in `images/` and are real captures, not mockups — 
 will go stale as pages evolve; refreshing them is a manual re-capture job, not
 something that happens automatically.
 
+**Deferred work lives in `deferred.md` (added 2026-07-25), not in here and not in
+scattered audit reports.** It's the single reconciled backlog for the whole estate: every
+deferred item with why it's deferred and what would unblock it, plus a "settled" section
+recording decisions so they don't get re-litigated. Check it before proposing work, and
+update it when something ships or gets deferred.
+
 Part 1 below is the technical reference (read this first when touching any page's
 code). Part 2 is the project history — decisions, fixes, and what's in flight,
 roughly newest-relevant-context-first within each dated entry.

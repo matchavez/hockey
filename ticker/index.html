@@ -110,9 +110,13 @@ const BUG_CHC = "7wvd7ZPATlYl3NoLxtxmkF";          // Christchurch — Red Devil
 const BUGMAP = {
   "canterbury-red-devils": BUG_CHC,
   "canterbury-inferno":    BUG_CHC,
-  // TODO @publish — different Singular output per club (uncomment + fill, or use ?bug=):
-  // "dunedin-thunder":"", "botany-swarm":"", "pure-nz-admirals":"", "skycity-stampede":"",
-  // "auckland-steel":"", "dunedin-thunder-women":"", "wakatipu-wild":"",
+  // Christchurch-only BY DESIGN (Mat, 2026-07-25) — this is NOT an unfinished list.
+  // This page bundles the Singular scorebug INTO the overlay because Christchurch runs a
+  // YoloBox Extreme, whose "web" source accepts exactly ONE URL — there's no way to layer
+  // a second browser source there. The other four venues (Botany, Avondale, Queenstown,
+  // Dunedin) run vMix on PCs, composite their own scorebug, and use the transparent
+  // activity-banner/ instead — so they never need an entry here. Per-club mapping is 2027
+  // work, not a 2026 gap. One-off override for any club is still ?bug=<id|url>.
 };
 const SINGULAR = v => /^https?:/.test(v) ? v : "https://app.singular.live/output/"+v;
 let SCOREBUG_SRC = SINGULAR(BUG_CHC);
