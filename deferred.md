@@ -13,6 +13,14 @@ unblocks it*. When it ships, delete the row and record the outcome in the releva
 
 Status key: 🔵 our call · 🟡 waiting on data · 🟠 waiting on someone else · 🟣 2027 rebuild
 
+**A standing preference (Mat, 2026-07-25): fix bad data at the source before hardening a
+parser against it.** This estate scrapes a system other people type into. Where a problem
+comes from how a name or a fixture was entered, the durable fix is usually to get it
+entered correctly, not to add another regex branch that we then maintain across five
+duplicated overlay parsers forever. Weigh "can this be corrected upstream?" before
+proposing code. The name-overrides file exists for the cases where that fails, not as the
+default answer.
+
 ---
 
 ## 🔵 Deferred by choice — could be done any time
@@ -30,7 +38,7 @@ Status key: 🔵 our call · 🟡 waiting on data · 🟠 waiting on someone els
 | Playoff schedule parsing | `nzihl-broadcast-rosters`, `nzwihl-broadcast-rosters`, `nzihl-season-data` | `_DAY_HEADER_RE` needs a literal date header; an unrecognised round/series label could silently return zero games. Encouraging sign found 2026-07-25: `schedules.cfm` already carries a Regular Season / Playoff game-type filter and an `RS` column, and both scrapers key off `stats_1team.cfm?teamID=` links rather than the marker — so playoff rows should flow through untouched. Unverified. | The bracket appearing. Both leagues finish the regular season after the weekend of 2026-07-25/26. Run a `--dry-run` the day it publishes. |
 | `probe_ahead=12` for playoff gameids | roster repos | Assumes playoff gameids stay near the last regular-season final. A new non-contiguous block would resolve every playoff game to `gameid: null`. Not bumped blind, because the un-mocked `resolve()` tests hit live esportsdesk on every CI run. | Same trigger. Check the first playoff gameid against the last regular-season one, bump `--probe-ahead` if the gap is wider. |
 | esportsdesk display-name drift | `nzihl-season-data`'s `upcoming` | The 25/26 Jul rows call Canterbury "Red Devils" where 18 Jul said "Canterbury Red Devils", and NZWIHL calls the women's team "Dunedin Thunder" (colliding with the men's name). Stored verbatim. Breaks nothing today because every consumer matches on `teamID`. | Mat's hold on esportsdesk work. Worth revisiting only if something starts matching on name. |
-| Greedy parenthetical-name fix not ported to overlays | 5 overlay JS parsers | The warehouse got a greedy fix; the live overlay parsers still use the lazy regex, so a future parenthetical name beyond the hardcoded Shattock case would misparse on air. Carried over from `playoff-readiness.md`. | A second real parenthetical name appearing, or a calm day. |
+| Greedy parenthetical-name fix not ported to overlays | 5 overlay JS parsers | The warehouse got a greedy fix; the live overlay parsers still use the lazy regex, so a parenthetical name beyond the hardcoded Shattock case would misparse on air. Carried over from `playoff-readiness.md`. **Mat's steer, 2026-07-25: the preferred fix is probably upstream, not in the parsers** — the player pool is small enough that parenthetical names are rare, so getting names entered properly into esportsdesk beats hardening five regexes against edge cases we then have to keep fighting. 2027 may handle it by exclusion instead. | A second real parenthetical name actually appearing. If one does, ask whether the club can correct it at source before touching parser code. |
 
 ## 🟠 Waiting on someone else
 
