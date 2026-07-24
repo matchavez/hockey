@@ -303,7 +303,53 @@ let WORKER = "https://blue-butterfly-aa69.matchavez.workers.dev";   // Cloudflar
 const HOLD_GOAL = 12500;   // goal banner visible (ms)
 const HOLD_PEN  = 9000;    // penalty banner visible (ms)
 const POLL_MS   = 12000;   // box-score poll cadence (<15s SLA)
-const RUN_CAP   = 3.25*3600*1000;   // auto-stop polling after 3h15m
+/* ---------- POLL WINDOW (2026-07-25) -----------------------------------------------
+   WAS: RUN_CAP = 3h15m measured from PAGE LOAD. That deadline had nothing to do with the
+   game, so a browser source opened early simply died part-way through the broadcast --
+   open at 15:30 for a 16:45 puck drop and polling stopped at 18:45, mid-game, with no
+   on-screen sign it had happened. (Mat, 2026-07-25: "sometimes it breaks".)
+   NOW: the window is anchored to the game's SCHEDULED START, taken from the roster
+   pipeline's manifest, so opening a source early costs coverage nothing. Cadence is
+   phase-based so the LONGER window still sends FEWER requests to esportsdesk than the
+   old flat rate did -- protecting the secondary goal of not hammering the league host:
+     more than 20 min before start  -> PREGAME_POLL_MS
+     start-20min .. start+4h        -> normal cadence (unchanged live window)
+     after start+4h                 -> stop for good
+   4h past scheduled start covers a 20-minute-late puck drop plus overtime and a shootout
+   with roughly an hour to spare. If no scheduled start can be resolved (?g= forced with
+   no manifest record) it falls back to a load-anchored NO_START_CAP_MS.  */
+const PREGAME_POLL_MS = 120000;
+const FAST_LEAD_MS    = 20*60*1000;
+const WINDOW_AFTER_MS = 4*3600*1000;   // hard stop, measured from SCHEDULED START
+const NO_START_CAP_MS = 5*3600*1000;   // fallback cap when no scheduled start is known
+
+function scheduledStartMs(){
+  const iso = (PREGAME && PREGAME.datetime) || null;
+  const t = iso ? Date.parse(iso) : NaN;
+  return Number.isFinite(t) ? t : null;
+}
+// ms to wait before the next poll, or null meaning stop for good.
+function nextPollDelay(loadedAt){
+  const now = Date.now(), start = scheduledStartMs();
+  if(start === null) return (now - loadedAt > NO_START_CAP_MS) ? null : POLL_MS;
+  if(now > start + WINDOW_AFTER_MS) return null;
+  if(now < start - FAST_LEAD_MS)    return PREGAME_POLL_MS;
+  return POLL_MS;
+}
+// Self-scheduling replacement for the old setInterval: the next poll is queued only once
+// the previous one has settled, so a slow or hung fetch can no longer stack ticks up
+// behind itself. Four of the six overlays also used to `return` inside the interval
+// callback instead of clearing it, leaving a dead timer firing forever; this can't.
+function runPollLoop(loadedAt, doTick){
+  const delay = nextPollDelay(loadedAt);
+  if(delay === null){
+    try{ window.__AB_DIAG.pollStoppedAt = Date.now(); }catch(e){}
+    diagLog("stop","poll window closed ("+(scheduledStartMs()===null?"no scheduled start resolved, 5h since load":"4h past scheduled start")+") -- no further polling");
+    return;
+  }
+  setTimeout(()=>{ Promise.resolve().then(doTick).catch(()=>{}).then(()=>runPollLoop(loadedAt, doTick)); }, delay);
+}
+
 
 const LOGO="https://matchavez.com/nzihl-broadcast-assets/assets/logos/";
 // esportsdesk player-headshot source — shared media folder, same convention as Game Summary's
@@ -755,7 +801,7 @@ let PREGAME=null;   // {away,home,venue,date,time,datetime} for the resolved tar
 // gives every future incident a trail: open devtools on the live source (or run
 // `copy(JSON.stringify(window.__AB_DIAG))` in the vMix/OBS browser-source inspector) and you
 // have exact counts/timestamps/errors instead of reconstructing after the fact.
-window.__AB_DIAG = { pollCount:0, okCount:0, failCount:0, consecFails:0, skipCount:0,
+window.__AB_DIAG = { pollCount:0, okCount:0, failCount:0, consecFails:0, skipCount:0, pollStoppedAt:0,
   lastPollAt:0, lastOkAt:0, lastError:"", lastErrorAt:0, baselinedAt:0, baselineGoals:0, baselinePens:0, log:[],
   // 2026-07-20: target-resolution visibility -- resolveTarget() used to run ONCE at page load
   // with no retry; a single bad manifest fetch (or the game simply not being in the manifest
@@ -1250,12 +1296,11 @@ const RESOLVE_RETRY_MS = 30000;   // how often to re-attempt the whole game look
 function beginPolling(target){
   window.__AB_DIAG.targetGid=target.gid; window.__AB_DIAG.targetResolvedAt=Date.now();
   diagLog("baseline","target resolved -- game "+target.gid+(window.__AB_DIAG.targetRetries?(" (after "+window.__AB_DIAG.targetRetries+" retr"+(window.__AB_DIAG.targetRetries===1?"y":"ies")+")"):""));
-  tick();
-  const t0=Date.now();
-  setInterval(()=>{ if(Date.now()-t0>RUN_CAP){return;} tick(); }, POLL_MS);
+  const loadedAt=Date.now();
+  Promise.resolve().then(tick).catch(()=>{}).then(()=>runPollLoop(loadedAt, tick));
 }
 async function retryResolveTarget(sinceMs){
-  if(Date.now()-sinceMs>RUN_CAP) return;   // give up after the same window tick()'s own auto-stop uses
+  if(Date.now()-sinceMs>NO_START_CAP_MS) return;   // no game resolved yet, so no scheduled start to anchor to
   setTimeout(async ()=>{
     window.__AB_DIAG.targetRetries=(window.__AB_DIAG.targetRetries||0)+1;
     TARGET=await resolveTarget();
