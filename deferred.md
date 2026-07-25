@@ -52,7 +52,16 @@ default answer.
 
 Do not retrofit these into 2026. Survive-not-rebuild through the playoffs.
 
-- Shared JS module across the ~12 overlay files. One CI drift-check already exists because the duplication has bitten before.
+- **Shared JS module across the ~12 overlay files. Top of this list on evidence, not taste.** Six files (`activity-banner`, `scorebug`, `scorebug-l3`, `ticker`, `summary`, `lowerthirds`) each carry an independent copy of the box-score parser and poll loop. Every fix has to be ported by hand six times, and five times it wasn't. Drift ledger, worst first:
+  | Date | Drifted fix | Reached air? |
+  |---|---|---|
+  | 2026-07-07 | `OVERTIME PERIOD 1` heading regex missing `(\s*\d+)?` | OT goals tagged P3 |
+  | 2026-07-18 | `section()` filter missing `No Scoring` | yes, CIN@AST 2-period blackout |
+  | 2026-07-19 | `__DIAG` diagnostics only in `activity-banner` | incident unreconstructable |
+  | 2026-07-20 | `resolveTarget()` one-shot, no retry, in 4 more files | yes, SCS@CRD full-game blackout |
+  | 2026-07-25 | penalty team resolved by strict `===` on team name | yes, CRD penalty on a grey no-team bar |
+
+  Three of the five went out on television. The one CI drift-check that exists (`SURNAME_OVERRIDES`) covers a single constant, not the parser, and would have caught none of the above. A shared module makes this class of bug structurally impossible rather than a thing someone has to remember to grep for.
 - Split the Worker's blast radius — one Worker currently does both the CORS scrape proxy and the Durable Object control channel.
 - CI deploys for `worker.js`. It's deployed by hand today, so git and prod can drift silently; a stale clone has already redeployed old code once.
 - A real test harness. There is zero persisted or CI coverage on any client-side rendering code.
