@@ -129,6 +129,23 @@ no 2026 games).
 - Penalty rows: `#26 Tristan Darling (Dunedin Thunder) | Boarding | 2 Minutes | 9:43` — team is
   ALWAYS in the trailing parens (incl. team penalties with no player). Durations written as
   `"2 Minutes"`.
+- ⚠ **The penalty row's parens team name and the SCORING table's team name are NOT the same
+  string.** The scoring table abbreviates: it says `Red Devils` while every summary line on the
+  same page says `Canterbury Red Devils` (same class of drift as `Dunedin Thunder` vs
+  `Dunedin Thunder Women`). Resolving the penalty's team with `tn===away.name` therefore returns
+  `null` for Canterbury, the banner falls through to `DEFV` (grey `#262a31`, no crest) and goes
+  out on air with no team identity at all. Goals are immune — they resolve via
+  `teamOfName(who)` against the SKATERS rows, not by team-name string. **Every parser must use
+  the normalised contains-match:**
+  ```js
+  const normT=s=>String(s||"").toLowerCase().replace(/[^a-z]/g,"");
+  const matchTeam=tn=>{const t=normT(tn);if(!t)return null;for(const T of [away,home]){const n=normT(T.name);if(n&&(t===n||t.includes(n)||n.includes(t)))return T.teamID;}return null;};
+  const id=matchTeam(tm?tm[1].trim():"") || (pm?teamOfName(who):null);
+  ```
+  Fixed in `scorebug/`, `scorebug-l3/`, `ticker/`, `summary/` earlier; `activity-banner/` and
+  `lowerthirds/` were missed and only got it 2026-07-25 after a live Red Devils tripping call at
+  Botany rendered on a grey no-team bar. Textbook consequence of the six-way copy-paste parser
+  with no shared module — if you touch one parser, grep the other five for the same line.
 - Assist lists carry **no jersey numbers** — resolve them from the SKATERS roster rows
   (name-contains match, take the row's leading number; omit if unmatched).
 - ⚠ **Period headings include `"OVERTIME PERIOD 1"`** — the section() heading regex MUST be
