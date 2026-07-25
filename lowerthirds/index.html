@@ -791,7 +791,25 @@ async function start(){
     document.getElementById("fireBtn").disabled = workerBroken;
   }
 
-  setInterval(pollState, 750);
+  // 1300ms, NOT the 750ms the on-air overlays use -- deliberately different, please do
+  // not "fix" the inconsistency. Both ends poll the same /control/<slug> endpoint, but
+  // they are paying for different things:
+  //   activity-banner / scorebug-l3 @750ms -> sets tap-to-air latency AND the on-air
+  //       hold (the overlay derives holdMs from expires_at = fired_at+10000 in absolute
+  //       wall-clock, so a slower poll there literally shortens how long the L3 stays
+  //       visible). That leg has to stay fast.
+  //   this page @1300ms -> only refreshes the operator's own phone UI (CONTROL_STATE +
+  //       renderControlState). Nothing on air depends on it, so the extra ~550ms is
+  //       imperceptible and costs nothing.
+  // Why bother: the control poll is ~4,800 req/hr PER OPEN PAGE at 750ms, against a
+  // Workers Free budget of 100k/day, and it has no run window -- it starts at page load
+  // and runs until the tab closes. Measured 2026-07-25: one venue's overlay set burns
+  // ~5,460/hr, so three venues with phone pages open all evening projected ~97,000, a
+  // 3% margin. Dropping the phone leg to ~2,769/hr takes that worst case to ~78,000.
+  // See graphics-review-2026-07-25.md. The proper fix is an idle-aware poll on the
+  // OVERLAY side (750ms only while a player is queued, ~2.5s idle); this is the
+  // zero-on-air-risk half of it, which is all that's sensible on a 3-broadcast day.
+  setInterval(pollState, 1300);
   setInterval(refreshTonightBoxscore, 15000);
 }
 /* ====================== PASSWORD GATE ====================== */
