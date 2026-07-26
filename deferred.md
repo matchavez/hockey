@@ -52,6 +52,16 @@ default answer.
 
 Do not retrofit these into 2026. Survive-not-rebuild through the playoffs.
 
+- **Persist each season's stat line permanently, not just the current one.** Per Mat,
+  2026-07-27, building the pronunciation-guide system surfaced this: `stats.json` (both
+  roster repos) and `nzihl-season-data` both only ever hold the *current* season's numbers
+  -- nothing snapshots a season once it ends. Starting with the 2027 build, capture one
+  permanent per-season row per player: skaters GP/G/A/PTS/PIM, goalies
+  GP/W/L/GA/GAA/SV%/SO. This is what lets a player's career stat line accumulate across
+  seasons instead of being overwritten every year. Needs a decision on where the snapshot
+  lives (a new `seasons/` array in the warehouse vs. a separate career-stats file) and when
+  it fires (end-of-season cutover, keyed off the same playoff-completion signal as the
+  schedule-parsing item above).
 - **Shared JS module across the ~12 overlay files. Top of this list on evidence, not taste.** Six files (`activity-banner`, `scorebug`, `scorebug-l3`, `ticker`, `summary`, `lowerthirds`) each carry an independent copy of the box-score parser and poll loop. Every fix has to be ported by hand six times, and five times it wasn't. Drift ledger, worst first:
   | Date | Drifted fix | Reached air? |
   |---|---|---|
