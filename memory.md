@@ -22,6 +22,15 @@ Two things happened:
 
 Worst text/surface contrast pairing across the new palette is 6.6:1.
 
+**Same day, second pass:** with every wash gone the portal read too flat, so
+`#rinklight` was added to `index.html` only — one fixed full-viewport layer, a wide
+radial anchored off the top edge plus a top-to-bottom linear tail. It is built purely
+from `--panel` (`rgba(28,40,54,…)`), so it is the card colour and nothing else: no
+second hue, no animation. It peaks around `#141c28`, deliberately capped below
+`--panel`, so a card always sits a visible step above the field. Do NOT let this creep
+back toward two blobs of different hues — that is exactly what was removed. `ops/` was
+left flat; it has no hero identity to support.
+
 Design exploration that led here lives in the project folder, not in git:
 `Portal Background Options/` (four directions), `Sheet Variants/` (four takes on the cold
 dark one), `Sheet Palette Only/` (the isolate that shipped). Line-art and texture backdrops
