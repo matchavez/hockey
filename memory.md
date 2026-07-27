@@ -1369,3 +1369,23 @@ unreferenced before removal:
 - Swept for other litter classes (`.orig`/`.bak`/`.tmp`, `.DS_Store`, orphaned scripts, stray
   workflow references) — found none beyond the items above. `warehouse-audit.md` and
   `playoff-readiness.md` at repo root are intentional audit-report deliverables, not litter.
+
+## Player Warehouse: stats link added (2026-07-27)
+`warehouse/index.html`'s player cards now link out to each player's full-season
+`rosters_profile.cfm` page (www.nzihl.com / www.nzwihl.com), opening in a new tab.
+Built alongside the pronunciation-guide project (see
+matchavez/nzihl-broadcast-assets' pronunciations.json and this session's memory
+`nzihl_pronunciation_guide_project`) -- Mat's original ask was for this link to live
+here, not on the printable PDFs; it was initially (mistakenly) built into the PDFs
+first, then corrected.
+
+Implementation: `TEAMS` registry gained a `teamId` field (esportsdesk teamID, `null`
+for MKO since they have no active roster this season); a new `playerStatsURL(leagueKey,
+teamId, playerId)` builds the URL from the same clientid/leagueid constants
+`boxScoreURL` already uses. `personCard()` wraps the card in `<a>` instead of `<div>`
+only when `role==='player'`, `player_id` is present (photo manifest already carries
+this), and the team has a known `teamId` -- coaches, any player missing a player_id,
+and MKO cards stay plain unlinked divs. Verified directly: Alex Gagnon (CRD,
+player_id 2470539) produces the exact URL Mat gave as his original example. Forced a
+Pages rebuild after pushing (`POST /pages/builds`) per the known "Pages doesn't always
+auto-build on push" gotcha.
