@@ -18,6 +18,7 @@ h1 small{color:var(--dim);font-weight:500;font-size:13px;margin-left:8px;}
 input,select,button{font:500 13px -apple-system,Inter,sans-serif;color:var(--txt);background:#0e1116;
      border:1px solid var(--line);border-radius:7px;padding:6px 10px;}
 input.name-field,input.phon-field{width:100%;background:#181c24;}
+#rows input:disabled{opacity:.35;cursor:not-allowed;}
 button{cursor:pointer;background:var(--acc);color:#0a0d12;font-weight:700;border:none;}
 button.secondary{background:#1c2029;color:var(--txt);border:1px solid var(--line);}
 button:hover{filter:brightness(1.08);}
@@ -59,6 +60,11 @@ put announced/preferred names (Chabba, LJ, Lucy, Steph) in the separate "Prefers
 Edit directly in the row; tick Reviewed as you go -- reviewed rows are protected from every future regeneration.
 Export when done and drop the file back into <code>nzihl-broadcast-assets/assets/pronunciations.json</code>.
 This page loads that file live on every visit, so you're always looking at the current data.</div>
+
+<div id="gateBanner" style="display:none;background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.35);
+     color:var(--warn);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:12px;">
+  Pick "Mat" or "Michael" in "Reviewing as" below to enable editing -- browsing/searching still works either way.
+</div>
 
 <div class="bar">
   <select id="reviewerSelect" title="Who's reviewing right now -- edits get attributed to this name">
@@ -229,35 +235,36 @@ function render() {
         const row = rowsState.find(x => x.id === r.id);
         const reviewer = document.getElementById('reviewerSelect').value;
 
-        // Every edit gets attributed to whoever's picked in "Reviewing as" --
-        // this used to be hardcoded to 'manual-mat' regardless of who was
-        // actually at the keyboard, which mis-attributed Michael's first
-        // review pass. Refuse the edit instead of silently guessing wrong.
-        if (!reviewer) {
-          alert('Pick "Mat" or "Michael" in "Reviewing as" at the top first, so this edit gets attributed to the right person.');
-          if (inp.type === 'checkbox') inp.checked = !inp.checked;
-          else inp.value = row[inp.dataset.field] || '';
-          return;
-        }
-
+        // 2026-07-28: this used to revert inp.value / inp.checked back to
+        // the old row data whenever no reviewer was picked, as a way of
+        // "refusing" the edit -- which actively DESTROYED whatever had just
+        // been typed (change fires on blur, so the moment you tabbed or
+        // clicked away from a field you'd been editing, your text vanished).
+        // That caused real data loss. Fixed: never touch inp.value or
+        // inp.checked here. Whatever's in the field always wins and always
+        // gets saved into rowsState. The only thing reviewer selection
+        // gates is the reviewed/source/confidence bump -- and the row
+        // inputs are now disabled up front (see applyReviewerGate) so this
+        // fallback should rarely even run, but it must be safe if it does.
         if (inp.type === 'checkbox') {
           row.reviewed = inp.checked;
-          if (inp.checked) {
-            row.confidence = 'high';
-            row.source = 'manual-' + reviewer;
-          }
         } else {
           row[inp.dataset.field] = inp.value;
           row.reviewed = true;
+        }
+        if (reviewer) {
           row.source = 'manual-' + reviewer;
           row.confidence = 'high';
         }
+        // else: still save the edit/checkbox state above, just leave
+        // source/confidence alone rather than guessing who did it -- ask
+        // for attribution via the gate banner, don't punish the edit.
         row.updated = new Date().toISOString().slice(0,10);
         tr.classList.toggle('reviewed', row.reviewed);
 
         // Badge reflects reviewed-status immediately, not just on next
         // full render -- a row marked reviewed always reads as resolved
-        // (green), regardless of the underlying confidence value.
+        // (blue), regardless of the underlying confidence value.
         const badgeEl = tr.querySelector('.badge');
         badgeEl.className = 'badge ' + (row.reviewed ? 'reviewed' : row.confidence);
         badgeEl.textContent = row.reviewed ? 'reviewed' : row.confidence;
@@ -265,6 +272,23 @@ function render() {
     });
   }
   document.getElementById('count').textContent = shown + ' / ' + rowsState.length + ' shown';
+  applyReviewerGate();
+}
+
+// Disables every row's checkbox/text inputs until a reviewer is picked --
+// this is the actual fix for the data-loss bug (2026-07-28): editing used
+// to be allowed with no reviewer selected, and the old guard "refused" the
+// edit by reverting the input's value, which destroyed whatever had just
+// been typed the moment you tabbed/clicked away. Blocking the inputs
+// up front means that code path can't be reached by normal interaction at
+// all -- nothing to type into, nothing to lose. Read-only browsing
+// (search/filter/scroll) still works fine with no reviewer picked.
+function applyReviewerGate() {
+  const reviewer = document.getElementById('reviewerSelect').value;
+  const gated = !reviewer;
+  document.querySelectorAll('#rows input').forEach(inp => { inp.disabled = gated; });
+  const banner = document.getElementById('gateBanner');
+  banner.style.display = gated ? 'block' : 'none';
 }
 
 document.getElementById('search').addEventListener('input', render);
@@ -298,6 +322,7 @@ const reviewerSelectEl = document.getElementById('reviewerSelect');
 reviewerSelectEl.value = localStorage.getItem('reviewerName') || '';
 reviewerSelectEl.addEventListener('change', () => {
   localStorage.setItem('reviewerName', reviewerSelectEl.value);
+  applyReviewerGate();
 });
 document.getElementById('exportBtn').addEventListener('click', () => {
   const out = {};
