@@ -1,5 +1,33 @@
 # memory.md — matchavez/hockey
 
+## Ice palette + no more orbs (2026-07-27)
+
+The four portal-family pages — `index.html`, `team/`, `league/`, `ops/` — share one
+`:root` colour block. It changed on 2026-07-27 and **all four must stay in lockstep**;
+changing one alone makes the top-bar navigation jump between two different-looking sites.
+
+    --bg:#0a0d14  --panel:#1c2836  --panel2:#263548  --line:#3a4c62
+    --txt:#f2f7fb --muted:#b3c1cf  --gold:#f7c63a   --accent:#7cc4ff  --live:#43dc87
+
+Two things happened:
+
+1. **Cards lifted, field left near-black.** The old ramp had `--panel` only 1.05:1 against
+   `--bg`, so panels dissolved into the page; it's now 1.30:1 and `--line` is much lighter,
+   so panels read as objects. The field itself stayed near-black (just cooler, `#0a0b0d` →
+   `#0a0d14`) because Mat wants this to remain a dark site.
+2. **Every radial glow wash was removed.** The drifting pair behind the portal hero (plus
+   its `@keyframes drift`), the pair behind the Ops hero, and the three-blob `.brand-wash`
+   on both `team/` and `league/`. `header.hero::before` still exists on `team/` and
+   `league/` — that is the club/league mast gradient, which is a real element and stays.
+
+Worst text/surface contrast pairing across the new palette is 6.6:1.
+
+Design exploration that led here lives in the project folder, not in git:
+`Portal Background Options/` (four directions), `Sheet Variants/` (four takes on the cold
+dark one), `Sheet Palette Only/` (the isolate that shipped). Line-art and texture backdrops
+were explored and deliberately NOT shipped — the shipped change is colour only.
+
+
 Self-context + technical reference for Claude. This file merges what used to be a
 separate README.md (data contracts, URL params, gotchas — written explicitly for
 AI-assisted maintenance) and memory.md (cross-repo relationships, process gotchas,
@@ -515,8 +543,10 @@ next fixture automatically from `nzihl-season-data`'s `upcoming` field, same as 
 PDF, Up Next + DVD Loop packs, logo, and the club's **full colour palette with hex values** (a
 local `PALETTES` map — every chip from the 2026 Style & Colour Guide hex cheat sheet's `DATA`
 array, not just a 2-colour ink/dark pair; keep both in sync). Branding is intentionally loud: the
-logo renders 2x on a gradient plate (`--p1`/`--p2`/`--p3` CSS vars set from the club's palette),
-and a full-page fixed `.brand-wash` tints every section as you scroll, not just the hero. No
+logo renders 2x on a gradient plate (`--p1`/`--p2`/`--p3` CSS vars set from the club's palette).
+**2026-07-27: the full-page fixed `.brand-wash` was deleted** (see "Ice palette" below) — club
+colour on a team page now lives in the mast only, so if a future change wants the club present
+further down the scroll it needs a new device, not a revived wash. No
 `?team=` (or an unrecognised one) renders a team picker grid instead. Roster matching resolves
 the club's short code from `boxscores.json` (`away_code`/`home_code`) rather than a fixed table,
 as a safety net against future code drift (2026-07-11: retired the legacy `WAA` short code for

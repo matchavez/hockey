@@ -13,8 +13,11 @@
   @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('../assets/fonts/InterVariable.woff2') format('woff2');}
   @font-face{font-family:'Inter';font-style:italic;font-weight:100 900;font-display:swap;src:url('../assets/fonts/InterVariable-Italic.woff2') format('woff2');}
   :root{
-    --bg:#0a0b0d; --panel:#141619; --panel2:#1b1e22; --line:#2a2e34;
-    --txt:#f3f4f6; --muted:#9aa3ad; --gold:#f7be11; --accent:#3aa0ff; --live:#2ecc71;
+    /* Ice palette, 2026-07-27: cold near-black field with the card/border
+       ramp lifted so panels read as objects on the page instead of
+       dissolving into it. Worst text/surface pairing is 6.6:1. */
+    --bg:#0a0d14; --panel:#1c2836; --panel2:#263548; --line:#3a4c62;
+    --txt:#f2f7fb; --muted:#b3c1cf; --gold:#f7c63a; --accent:#7cc4ff; --live:#43dc87;
     --p1:#f7be11; --p2:#262a31; --p3:#262a31;
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -26,11 +29,6 @@
 
   /* Primary carries the wash; Secondary is a small, sparing accent tucked in
      one corner — not a co-equal colour. Tertiary is unused here on purpose. */
-  .brand-wash{ position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:
-      radial-gradient(1100px 720px at 18% -10%, color-mix(in srgb, var(--p1) 34%, transparent), transparent 65%),
-      radial-gradient(900px 620px at 100% 105%, color-mix(in srgb, var(--p1) 22%, transparent), transparent 62%),
-      radial-gradient(420px 320px at 97% 3%, color-mix(in srgb, var(--p2) 16%, transparent), transparent 70%); }
 
   header.hero{ padding:32px 0 30px; border-bottom:1px solid var(--line); position:relative; overflow:hidden; }
   header.hero::before{ content:""; position:absolute; inset:0; pointer-events:none;
@@ -122,7 +120,6 @@
 <body>
 <script src="../nav.js" data-root=".."></script>
 
-<div class="brand-wash"></div>
 
 <header class="hero">
   <div class="wrap">
