@@ -11,10 +11,11 @@ Over time it picked up a second, unrelated job: it's also the always-on
 relay that lets the Player Lower Thirds phone page and the Starting Lineup
 control page talk to their on-air overlay in near-real-time.
 
-**This is one Worker doing two jobs, not two Workers.**
+**This is one Worker doing three jobs, not three Workers.**
 
 - **Job 1 — CORS / no-cache scrape proxy.** `GET /?url=<encoded esportsdesk URL>`. Fetches the target server-side and returns it with CORS headers, so any overlay page's JavaScript can read and parse it. This is what section 4 of the main README calls "scraped by a Cloudflare agent."
 - **Job 2 — Control channel.** `GET/POST /control/<team-slug>` (Player Lower Thirds fire/queue/clear) and `GET/POST /lineup/<team-slug>` (Starting Lineup's persistent six-player state). Backed by a Cloudflare **Durable Object** — one small isolated instance per team slug, so each club's state never collides with another's.
+- **Job 3 — Pronunciation Guide regenerate trigger (2026-07-28).** `POST /pronunciation-guide/regenerate`. Holds a real GitHub token as a Worker secret (`env.GITHUB_TOKEN`, never in source, never sent to a browser) and dispatches the `regenerate-pronunciation-guide.yml` Actions workflow in `nzihl-broadcast-assets` on the caller's behalf. This is the one route in this Worker that touches a genuinely privileged credential — everything else here follows the "plain shared string, deters casual poking, not real auth" model; this one is the exception, and deliberately keeps the actual GitHub token server-side because of that.
 
 ---
 
@@ -89,19 +90,20 @@ Actions: `set_slot` (one position at a time), `set` (replace the whole lineup), 
 
 All of these live in `matchavez/hockey` and embed the Worker URL as a `WORKER` constant near the top of the file (a few also embed `CONTROL_TOKEN`):
 
-| Page | Uses proxy | Uses control channel |
-|---|---|---|
-| `scorebug/` | ✅ | — |
-| `scorebug-l3/` | ✅ | ✅ (L3) |
-| `activity-banner/` | ✅ | ✅ (L3) |
-| `ticker/` | ✅ | — |
-| `summary/` | ✅ | — |
-| `scoringleaders/` | ✅ | — |
-| `lowerthirds/` (phone control) | ✅ | ✅ (L3) |
-| `startinglineup/` | ✅ | ✅ (lineup, read) |
-| `startinglineup/control/` | ✅ | ✅ (lineup, write) |
-| `startinglineup/combined/` | ✅ | ✅ (lineup, read) |
-| `preflight/` | ✅ (health check only) | — |
+| Page | Uses proxy (Job 1) | Uses control channel (Job 2) | Uses regenerate trigger (Job 3) |
+|---|---|---|---|
+| `scorebug/` | ✅ | — | — |
+| `scorebug-l3/` | ✅ | ✅ (L3) | — |
+| `activity-banner/` | ✅ | ✅ (L3) | — |
+| `ticker/` | ✅ | — | — |
+| `summary/` | ✅ | — | — |
+| `scoringleaders/` | ✅ | — | — |
+| `lowerthirds/` (phone control) | ✅ | ✅ (L3) | — |
+| `startinglineup/` | ✅ | ✅ (lineup, read) | — |
+| `startinglineup/control/` | ✅ | ✅ (lineup, write) | — |
+| `startinglineup/combined/` | ✅ | ✅ (lineup, read) | — |
+| `preflight/` | ✅ (health check only) | — | — |
+| `ops/pronunciation-review/` | — | — | ✅ |
 
 Most pages also accept a `?worker=<url>` query-string override, useful for testing a replacement Worker against a live page before switching everyone over for real.
 
