@@ -57,6 +57,11 @@ Export when done and drop the file back into <code>nzihl-broadcast-assets/assets
 This page loads that file live on every visit, so you're always looking at the current data.</div>
 
 <div class="bar">
+  <select id="reviewerSelect" title="Who's reviewing right now -- edits get attributed to this name">
+    <option value="">Reviewing as…</option>
+    <option value="mat">Mat</option>
+    <option value="michael">Michael</option>
+  </select>
   <input id="search" placeholder="Search name or team…" style="width:220px">
   <select id="teamFilter"><option value="">All teams</option></select>
   <select id="confFilter">
@@ -71,8 +76,10 @@ This page loads that file live on every visit, so you're always looking at the c
   </select>
   <button class="secondary" id="markVisible">Mark all visible reviewed</button>
   <button id="exportBtn">Export updated JSON ⬇</button>
+  <button id="regenBtn" title="Kick off a fresh PDF build from the current data">↻ Regenerate PDFs</button>
   <span class="count" id="count"></span>
 </div>
+<div id="regenStatus" style="display:none;font-size:12.5px;margin:-4px 0 12px;"></div>
 
 <table>
 <thead><tr>
@@ -173,7 +180,7 @@ function render() {
       <td><input class="name-field" data-field="display_name" value="${r.display_name.replace(/"/g,'&quot;')}"></td>
       <td><input class="phon-field" data-field="phonetic" value="${r.phonetic.replace(/"/g,'&quot;')}"></td>
       <td><input class="phon-field" data-field="prefers" placeholder="—" value="${(r.prefers||'').replace(/"/g,'&quot;')}"></td>
-      <td><span class="badge ${r.confidence}">${r.confidence}</span></td>
+      <td><span class="badge ${r.reviewed ? 'high' : r.confidence}">${r.reviewed ? 'reviewed' : r.confidence}</span></td>
       <td class="src">${r.source}</td>
       <td class="note">${r.note}</td>
     `;
@@ -182,16 +189,40 @@ function render() {
     tr.querySelectorAll('input[data-field]').forEach(inp => {
       inp.addEventListener('change', () => {
         const row = rowsState.find(x => x.id === r.id);
+        const reviewer = document.getElementById('reviewerSelect').value;
+
+        // Every edit gets attributed to whoever's picked in "Reviewing as" --
+        // this used to be hardcoded to 'manual-mat' regardless of who was
+        // actually at the keyboard, which mis-attributed Michael's first
+        // review pass. Refuse the edit instead of silently guessing wrong.
+        if (!reviewer) {
+          alert('Pick "Mat" or "Michael" in "Reviewing as" at the top first, so this edit gets attributed to the right person.');
+          if (inp.type === 'checkbox') inp.checked = !inp.checked;
+          else inp.value = row[inp.dataset.field] || '';
+          return;
+        }
+
         if (inp.type === 'checkbox') {
           row.reviewed = inp.checked;
+          if (inp.checked) {
+            row.confidence = 'high';
+            row.source = 'manual-' + reviewer;
+          }
         } else {
           row[inp.dataset.field] = inp.value;
           row.reviewed = true;
-          row.source = 'manual-mat';
+          row.source = 'manual-' + reviewer;
           row.confidence = 'high';
         }
         row.updated = new Date().toISOString().slice(0,10);
         tr.classList.toggle('reviewed', row.reviewed);
+
+        // Badge reflects reviewed-status immediately, not just on next
+        // full render -- a row marked reviewed always reads as resolved
+        // (green), regardless of the underlying confidence value.
+        const badgeEl = tr.querySelector('.badge');
+        badgeEl.className = 'badge ' + (row.reviewed ? 'high' : row.confidence);
+        badgeEl.textContent = row.reviewed ? 'reviewed' : row.confidence;
       });
     });
   }
@@ -203,12 +234,31 @@ teamFilter.addEventListener('change', render);
 document.getElementById('confFilter').addEventListener('change', render);
 document.getElementById('sortMode').addEventListener('change', render);
 document.getElementById('markVisible').addEventListener('click', () => {
+  const reviewer = document.getElementById('reviewerSelect').value;
+  if (!reviewer) {
+    alert('Pick "Mat" or "Michael" in "Reviewing as" at the top first, so these get attributed to the right person.');
+    return;
+  }
   document.querySelectorAll('#rows tr').forEach(tr => {
     const row = rowsState.find(x => x.id === tr.dataset.id);
     row.reviewed = true;
+    row.confidence = 'high';
+    row.source = 'manual-' + reviewer;
+    row.updated = new Date().toISOString().slice(0,10);
     tr.querySelector('input[type=checkbox]').checked = true;
     tr.classList.add('reviewed');
+    const badgeEl = tr.querySelector('.badge');
+    badgeEl.className = 'badge high';
+    badgeEl.textContent = 'reviewed';
   });
+});
+
+// Remember the last-picked reviewer across visits (this is a real page on
+// Mat's own site, not a claude.ai artifact, so localStorage is fine here).
+const reviewerSelectEl = document.getElementById('reviewerSelect');
+reviewerSelectEl.value = localStorage.getItem('reviewerName') || '';
+reviewerSelectEl.addEventListener('change', () => {
+  localStorage.setItem('reviewerName', reviewerSelectEl.value);
 });
 document.getElementById('exportBtn').addEventListener('click', () => {
   const out = {};
@@ -224,6 +274,46 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   a.href = URL.createObjectURL(blob);
   a.download = 'pronunciations.reviewed.json';
   a.click();
+});
+
+// "Regenerate PDFs" button -- calls the Cloudflare Worker route added
+// 2026-07-28, which holds the real GitHub credential server-side and
+// dispatches the Actions workflow that rebuilds all 10 sheets + booklet
+// from whatever's currently in assets/pronunciations.json. This page
+// never sees a GitHub token, only the low-stakes shared REGEN_TOKEN
+// (same trust model as this repo's other Worker routes -- deters casual
+// abuse, isn't real auth).
+const WORKER = 'https://blue-butterfly-aa69.matchavez.workers.dev';
+const REGEN_TOKEN = 'pg-regen-7hUqQz3vNcM9wTk2';
+const RUNS_URL = 'https://github.com/matchavez/nzihl-broadcast-assets/actions/workflows/regenerate-pronunciation-guide.yml';
+
+document.getElementById('regenBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('regenBtn');
+  const statusEl = document.getElementById('regenStatus');
+  btn.disabled = true;
+  statusEl.style.display = 'block';
+  statusEl.style.color = 'var(--dim)';
+  statusEl.textContent = 'Starting regeneration…';
+  try {
+    const resp = await fetch(WORKER + '/pronunciation-guide/regenerate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: REGEN_TOKEN }),
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      statusEl.style.color = 'var(--ok)';
+      statusEl.innerHTML = '✓ ' + data.message + ' <a href="' + RUNS_URL + '" target="_blank" rel="noopener" style="color:var(--acc)">Watch progress ↗</a>';
+    } else {
+      statusEl.style.color = 'var(--bad)';
+      statusEl.textContent = 'Could not start regeneration: ' + data.error;
+    }
+  } catch (err) {
+    statusEl.style.color = 'var(--bad)';
+    statusEl.textContent = 'Could not reach the Worker (' + err.message + '). Check your connection and try again.';
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 loadData();
