@@ -1,32 +1,53 @@
 # memory.md — matchavez/hockey
 
-## Club field — Scorebug BG as the team-page background (2026-07-27)
+## Club field — the team-page background (2026-07-27)
 
-`team/index.html` paints a flat full-window field in the club's **Scorebug BG half-dark**,
-at 30% over the ice base. `#clubfield` is a fixed `z-index:-1` layer; `--sbd` is set from JS
-per club and defaults to `transparent`, so the no-`?team=` picker view stays on plain ice.
+`team/index.html` paints `#clubfield`, a fixed `z-index:-1` full-window layer, at
+**exactly halfway between the club's darkest chromatic colour and `#000000`**:
+`color-mix(in srgb, var(--sbd) 50%, #000000)`. It is OPAQUE — on a club page it replaces
+the ice base rather than tinting it.
 
-**Solid on purpose.** Mat went through gradient, bloom and raked versions and landed on flat.
-Because there is no gradient the card-to-field step is identical at every scroll position —
-1.23:1 to 1.29:1 across all ten clubs, secondary text on the field 10:1 at worst. Don't
-reintroduce a gradient here without asking; it was explicitly rejected.
+It only paints once JS resolves a club (`html.has-club`), so the no-`?team=` picker view
+keeps the plain ice base instead of a halved version of it.
 
-**The Admirals/Mako trap — read before touching this.** Eight clubs carry a Scorebug BG as
-`pal[2]`. **Pure NZ Admirals and Auckland Mako do not** — verified against the authoritative
-`DATA` array in `2026-nzihl-nzwihl-hex-cheat-sheet.html`, they have only two palette entries
-each. The pre-existing `p3 = pal[2] || pal[1] || pal[0]` fallback therefore resolves Admirals
-to **Admiral Gold #F7BE11**, which as a field would be *lighter than the club's own cards*.
+**Solid on purpose.** Mat worked through gradient, floor-bloom and raked versions and landed
+on flat. Because there is no gradient the card-to-field step is constant at every scroll
+position — 1.25:1 to 1.32:1 across all ten clubs, secondary text on field 10:1 at worst.
+Don't reintroduce a gradient here without asking; it was explicitly rejected.
 
-`SB_DARK_PENDING` in `team/index.html` guards those two with proposed values —
-Admirals `#061436` (from Admiral Navy `#081D48`), Mako `#181A1A` (from Mako Ink `#202222`).
-These are NOT in the Style Guide yet; Mat has parked that decision. A third proposed value
-exists but is not used in code: a Half-Dark Gold legibility tint for Admirals, `#C89A0E`,
-matching the ratio of SkyCity Stampede's `#CCA106` (*Legibility Tint · Headline BG*, a
-black-text fill). **When these land in the Guide, delete `SB_DARK_PENDING`** and the normal
-`pal[2]` path resolves on its own.
+### Why "darkest CHROMATIC", not just darkest
 
-Note `--p3` is still the old fallback chain and is still wrong for those two clubs. Anything
-new that wants a club's dark surface should use `--sbd`, not `--p3`.
+`--sbd` is the lowest-luminance palette entry **with chroma >= 12** (max channel minus min
+channel), falling back to the plain lowest-luminance entry if a club has no chromatic colour
+at all. That filter is load-bearing:
+
+* **Canterbury Red Devils** carries Devil Black `#000000` as a real palette entry. A naive
+  `min(luminance)` hands it a pure-black page with no club colour on it whatsoever. Mat was
+  asked directly and chose the chromatic reading, so CRD resolves to Half-Dark `#550000` ->
+  field `#2A0000`.
+* **Canterbury Inferno** carries Coal Black `#111111` as *Tertiary* and its actual Scorebug
+  BG `#550000` as `pal[3]`. The filter skips Coal Black and finds the Half-Dark. Note this
+  means `pal[2]` is NOT reliably the Scorebug BG — Inferno's is at `pal[3]`.
+* Consequence: the two Canterbury clubs share field `#2A0000`. They share a Half-Dark in the
+  Style Guide, they're in different leagues, and they're never on screen together.
+
+### The Admirals/Mako trap — read before touching this
+
+Eight clubs carry a Scorebug BG in their palette. **Pure NZ Admirals and Auckland Mako do
+not** — verified against the authoritative `DATA` array in
+`2026-nzihl-nzwihl-hex-cheat-sheet.html`, they have only two entries each. The older
+`p3 = pal[2] || pal[1] || pal[0]` chain therefore resolves Admirals to **Admiral Gold
+#F7BE11**, which as a field would be *lighter than the club's own cards*.
+
+`SB_DARK_PENDING` in `team/index.html` supplies proposed values — Admirals `#061436` (from
+Admiral Navy `#081D48`), Mako `#181A1A` (from Mako Ink `#202222`). These are NOT in the Style
+Guide; Mat has parked that decision. A third proposed value exists but is unused in code: a
+Half-Dark Gold legibility tint for Admirals, `#C89A0E`, matching the ratio of SkyCity
+Stampede's `#CCA106` (*Legibility Tint · Headline BG*, a black-text fill).
+**When these land in the Guide, delete `SB_DARK_PENDING`.**
+
+`--p3` still runs the old fallback chain and is still wrong for those two clubs. Anything new
+that wants a club's dark surface should read `--sbd`, not `--p3`.
 
 Samples for the whole exploration: project folder `Scoreboard Dark/` (all ten clubs),
 `Team Colour Options/` (the rail/spine/rules/edge/floor/tint devices that were passed over).

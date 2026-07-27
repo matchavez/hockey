@@ -27,15 +27,15 @@
   a{ color:inherit; text-decoration:none; }
   .wrap{ max-width:860px; margin:0 auto; padding:0 16px; }
 
-  /* Club field (2026-07-27) — the club's Scorebug BG half-dark as a flat,
-     full-window field. Solid on purpose: no gradient, no bloom, no rake, so
-     the card-to-field step is identical at every scroll position (1.23-1.29:1
-     across all ten clubs; secondary text on the field is 10:1 at worst).
-     --sbd is set from JS per club and defaults to transparent, so the team
-     picker view (no ?team=) renders on the plain ice base. */
-  :root{ --sbd:transparent; }
+  /* Club field (2026-07-27) — flat full-window page background, exactly
+     halfway between the club's darkest chromatic colour and #000000.
+     Solid and OPAQUE: it replaces the ice base on a club page rather than
+     tinting it. No gradient, no bloom, no rake — all three were tried and
+     rejected. Only paints once JS has resolved a club: the team picker view
+     (no ?team=) keeps the plain ice base rather than a halved version of it. */
   #clubfield{ position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background: color-mix(in srgb, var(--sbd) 30%, transparent); }
+    background:transparent; }
+  html.has-club #clubfield{ background: color-mix(in srgb, var(--sbd) 50%, #000000); }
 
 
   /* mast — ONE compact row. The colour wash + 4px underline keep the identity;
@@ -292,8 +292,22 @@ if(!team){
     "Pure NZ Admirals": "#061436",   // derived from Admiral Navy #081D48
     "Auckland Mako":    "#181A1A",   // derived from Mako Ink #202222
   };
-  const sbd = (pal[2] && pal[2][0]) || SB_DARK_PENDING[team.nm] || p2;
+  /* The club's darkest CHROMATIC colour. Deliberately not simply the lowest
+     luminance in the palette: Canterbury Red Devils carries Devil Black
+     #000000 as a real palette entry, so a naive min() would hand it a pure
+     black page with no club colour on it at all. Near-neutrals are skipped
+     unless the club has nothing else (Mako, Inferno), which is why this
+     resolves to the Scorebug BG for eight clubs and to the pending values
+     above for the other two. */
+  const chroma = hex => { const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+    return Math.max(r,g,b) - Math.min(r,g,b); };
+  const candidates = pal.map(c => c[0])
+    .concat(SB_DARK_PENDING[team.nm] ? [SB_DARK_PENDING[team.nm]] : []);
+  const chromatic = candidates.filter(c => chroma(c) >= 12);
+  const sbd = (chromatic.length ? chromatic : candidates)
+    .reduce((best, cur) => luminance(cur) < luminance(best) ? cur : best);
   document.documentElement.style.setProperty('--sbd', sbd);
+  document.documentElement.classList.add('has-club');
   document.title = `${team.nm} — NZ Hockey Broadcast Assets`;
   document.getElementById('favicon').href = logoUrl(team);
 
