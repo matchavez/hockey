@@ -87,6 +87,9 @@ tr.hidden{display:none;}
 .pname{font-size:11.5px;margin-top:5px;line-height:1.25;}
 .pnum{color:var(--dim);font-size:10.5px;}
 .pstat{color:var(--acc);font-size:10.5px;margin-top:3px;line-height:1.25;}
+a.person{display:block;color:inherit;text-decoration:none;}
+a.person:hover .pname{color:var(--acc);text-decoration:underline;}
+a.person:hover .thumb{outline:2px solid var(--acc);outline-offset:1px;}
 .inactive{opacity:.4;}
 #foot{margin-top:34px;color:var(--dim);font-size:12.5px;line-height:1.6;}
 #foot a{color:var(--acc);}
@@ -136,18 +139,18 @@ const logoUrl = file => file ? LOGO_BASE + encodeURIComponent(file) : "";
 // source values as team/index.html + activity-banner's REG table.
 const TEAMS = {
   nzihl: [
-    {code:"ADM", nm:"Pure NZ Admirals", logo:"Pure-NZ-Admirals-2000x2000.png"},
-    {code:"BSW", nm:"Botany Swarm", logo:"Botany Swarm 2000x2000.png"},
-    {code:"CRD", nm:"Canterbury Red Devils", logo:"Red Devils 2000x2000r.png"},
-    {code:"DUN", nm:"Dunedin Thunder", logo:"Dunedin_Thunder.png"},
-    {code:"MKO", nm:"Auckland Mako", logo:"Auckland Mako 2000x2000.png"},
-    {code:"SCS", nm:"SkyCity Stampede", logo:"Skycity Stampede 2000x2000.png"},
+    {code:"ADM", nm:"Pure NZ Admirals", logo:"Pure-NZ-Admirals-2000x2000.png", teamId:674110},
+    {code:"BSW", nm:"Botany Swarm", logo:"Botany Swarm 2000x2000.png", teamId:674109},
+    {code:"CRD", nm:"Canterbury Red Devils", logo:"Red Devils 2000x2000r.png", teamId:675633},
+    {code:"DUN", nm:"Dunedin Thunder", logo:"Dunedin_Thunder.png", teamId:675634},
+    {code:"MKO", nm:"Auckland Mako", logo:"Auckland Mako 2000x2000.png", teamId:null},
+    {code:"SCS", nm:"SkyCity Stampede", logo:"Skycity Stampede 2000x2000.png", teamId:675635},
   ],
   nzwihl: [
-    {code:"AST", nm:"Auckland Steel", logo:"Auckland-Steel-White.png"},
-    {code:"CIN", nm:"Canterbury Inferno", logo:"Inferno-White.png"},
-    {code:"DTW", nm:"Dunedin Thunder Women", logo:"thunder-women-white.png"},
-    {code:"WLD", nm:"Wakatipu Wild", logo:"Wakatipu-wild-white.png"},
+    {code:"AST", nm:"Auckland Steel", logo:"Auckland-Steel-White.png", teamId:675636},
+    {code:"CIN", nm:"Canterbury Inferno", logo:"Inferno-White.png", teamId:675637},
+    {code:"DTW", nm:"Dunedin Thunder Women", logo:"thunder-women-white.png", teamId:675638},
+    {code:"WLD", nm:"Wakatipu Wild", logo:"Wakatipu-wild-white.png", teamId:675639},
   ],
 };
 [...TEAMS.nzihl, ...TEAMS.nzwihl].forEach(t => {}); // (kept flat lookups below)
@@ -212,6 +215,18 @@ const boxScoreURL = (leagueKey, gid) => {
   const clientid = leagueKey === "nzwihl" ? 7132 : 7131;
   const leagueid = leagueKey === "nzwihl" ? 35501 : 35499;
   return `https://admin.esportsdesk.com/leagues/hockey_boxscores.cfm?clientid=${clientid}&leagueid=${leagueid}&gameid=${gid}&printPage=1`;
+};
+
+// Public player profile page (full season log) -- per Mat, 2026-07-27, this
+// link belongs here on the Player Warehouse, not on the printable
+// pronunciation-guide PDFs. Same clientid/leagueid constants as
+// boxScoreURL, but on the public www.nzihl.com/www.nzwihl.com host rather
+// than the no-cache admin scrape origin.
+const playerStatsURL = (leagueKey, teamId, playerId) => {
+  const host = leagueKey === "nzwihl" ? "www.nzwihl.com" : "www.nzihl.com";
+  const clientid = leagueKey === "nzwihl" ? 7132 : 7131;
+  const leagueid = leagueKey === "nzwihl" ? 35501 : 35499;
+  return `https://${host}/leagues/rosters_profile.cfm?clientid=${clientid}&leagueID=${leagueid}&teamID=${teamId}&playerID=${playerId}&tab=log&printPage=0#tabs`;
 };
 function renderGamesLeague(leagueKey, leagueLabel, season){
   const games = (season && season.games) || [];
@@ -360,9 +375,17 @@ function personCard(p, leagueKey, teamCode){
     : `<div class="thumb placeholder">${esc(initials(p.name))}</div>`;
   const statLine = (p.role === "player" && p.number) ? statsIndex[`${leagueKey}|${teamCode}|${p.number}`] : null;
   const statHtml = statLine ? `<div class="pstat">${esc(statLine)}</div>` : "";
-  return `<div class="person${active ? "" : " inactive"}">${img}
+  const inner = `${img}
     <div class="pname">${esc(p.name)}${active ? "" : " <span style='color:var(--bad)'>(inactive)</span>"}</div>
-    <div class="pnum">${sub}</div>${statHtml}</div>`;
+    <div class="pnum">${sub}</div>${statHtml}`;
+
+  const team = teamByCode[teamCode];
+  const linkable = p.role === "player" && p.player_id && team && team.teamId;
+  if(linkable){
+    const href = playerStatsURL(leagueKey, team.teamId, p.player_id);
+    return `<a class="person${active ? "" : " inactive"}" href="${href}" target="_blank" rel="noopener" title="Full season stats on ${leagueKey === 'nzwihl' ? 'nzwihl.com' : 'nzihl.com'} →">${inner}</a>`;
+  }
+  return `<div class="person${active ? "" : " inactive"}">${inner}</div>`;
 }
 
 function renderPhotoTeam(leagueKey, teamMeta, teamData){
