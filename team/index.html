@@ -27,6 +27,16 @@
   a{ color:inherit; text-decoration:none; }
   .wrap{ max-width:860px; margin:0 auto; padding:0 16px; }
 
+  /* Club field (2026-07-27) — the club's Scorebug BG half-dark as a flat,
+     full-window field. Solid on purpose: no gradient, no bloom, no rake, so
+     the card-to-field step is identical at every scroll position (1.23-1.29:1
+     across all ten clubs; secondary text on the field is 10:1 at worst).
+     --sbd is set from JS per club and defaults to transparent, so the team
+     picker view (no ?team=) renders on the plain ice base. */
+  :root{ --sbd:transparent; }
+  #clubfield{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background: color-mix(in srgb, var(--sbd) 30%, transparent); }
+
 
   /* mast — ONE compact row. The colour wash + 4px underline keep the identity;
      the vertical space goes to content instead. */
@@ -169,6 +179,7 @@
 </style>
 </head>
 <body>
+<div id="clubfield" aria-hidden="true"></div>
 <script src="../nav.js" data-root=".."></script>
 
 
@@ -268,6 +279,21 @@ if(!team){
   document.documentElement.style.setProperty('--p3', p3);
   const tx = pal.reduce((best, cur) => luminance(cur[0]) > luminance(best[0]) ? cur : best)[0];
   document.documentElement.style.setProperty('--tx', tx);
+
+  /* Scorebug BG half-dark, for the full-window club field.
+     Eight clubs carry one as pal[2] straight from the Style Guide. Pure NZ
+     Admirals and Auckland Mako do NOT — verified against the hex cheat sheet's
+     DATA array, they only have two entries each. Without the guard below,
+     pal[2] is undefined and Admirals would fall through to Admiral Gold, i.e.
+     a bright gold field lighter than its own cards.
+     These two are PROPOSED values pending a Style Guide decision; when they
+     land in the Guide, delete this map and the fallback resolves on its own. */
+  const SB_DARK_PENDING = {
+    "Pure NZ Admirals": "#061436",   // derived from Admiral Navy #081D48
+    "Auckland Mako":    "#181A1A",   // derived from Mako Ink #202222
+  };
+  const sbd = (pal[2] && pal[2][0]) || SB_DARK_PENDING[team.nm] || p2;
+  document.documentElement.style.setProperty('--sbd', sbd);
   document.title = `${team.nm} — NZ Hockey Broadcast Assets`;
   document.getElementById('favicon').href = logoUrl(team);
 

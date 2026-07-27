@@ -1,5 +1,36 @@
 # memory.md — matchavez/hockey
 
+## Club field — Scorebug BG as the team-page background (2026-07-27)
+
+`team/index.html` paints a flat full-window field in the club's **Scorebug BG half-dark**,
+at 30% over the ice base. `#clubfield` is a fixed `z-index:-1` layer; `--sbd` is set from JS
+per club and defaults to `transparent`, so the no-`?team=` picker view stays on plain ice.
+
+**Solid on purpose.** Mat went through gradient, bloom and raked versions and landed on flat.
+Because there is no gradient the card-to-field step is identical at every scroll position —
+1.23:1 to 1.29:1 across all ten clubs, secondary text on the field 10:1 at worst. Don't
+reintroduce a gradient here without asking; it was explicitly rejected.
+
+**The Admirals/Mako trap — read before touching this.** Eight clubs carry a Scorebug BG as
+`pal[2]`. **Pure NZ Admirals and Auckland Mako do not** — verified against the authoritative
+`DATA` array in `2026-nzihl-nzwihl-hex-cheat-sheet.html`, they have only two palette entries
+each. The pre-existing `p3 = pal[2] || pal[1] || pal[0]` fallback therefore resolves Admirals
+to **Admiral Gold #F7BE11**, which as a field would be *lighter than the club's own cards*.
+
+`SB_DARK_PENDING` in `team/index.html` guards those two with proposed values —
+Admirals `#061436` (from Admiral Navy `#081D48`), Mako `#181A1A` (from Mako Ink `#202222`).
+These are NOT in the Style Guide yet; Mat has parked that decision. A third proposed value
+exists but is not used in code: a Half-Dark Gold legibility tint for Admirals, `#C89A0E`,
+matching the ratio of SkyCity Stampede's `#CCA106` (*Legibility Tint · Headline BG*, a
+black-text fill). **When these land in the Guide, delete `SB_DARK_PENDING`** and the normal
+`pal[2]` path resolves on its own.
+
+Note `--p3` is still the old fallback chain and is still wrong for those two clubs. Anything
+new that wants a club's dark surface should use `--sbd`, not `--p3`.
+
+Samples for the whole exploration: project folder `Scoreboard Dark/` (all ten clubs),
+`Team Colour Options/` (the rail/spine/rules/edge/floor/tint devices that were passed over).
+
 ## Ice palette + no more orbs (2026-07-27)
 
 The four portal-family pages — `index.html`, `team/`, `league/`, `ops/` — share one
@@ -556,9 +587,9 @@ PDF, Up Next + DVD Loop packs, logo, and the club's **full colour palette with h
 local `PALETTES` map — every chip from the 2026 Style & Colour Guide hex cheat sheet's `DATA`
 array, not just a 2-colour ink/dark pair; keep both in sync). Branding is intentionally loud: the
 logo renders 2x on a gradient plate (`--p1`/`--p2`/`--p3` CSS vars set from the club's palette).
-**2026-07-27: the full-page fixed `.brand-wash` was deleted** (see "Ice palette" below) — club
-colour on a team page now lives in the mast only, so if a future change wants the club present
-further down the scroll it needs a new device, not a revived wash. No
+**2026-07-27: the full-page fixed `.brand-wash` was deleted** and replaced by `#clubfield`
+(see "Club field" below) — a flat, solid full-window field in the club's Scorebug BG
+half-dark. No
 `?team=` (or an unrecognised one) renders a team picker grid instead. Roster matching resolves
 the club's short code from `boxscores.json` (`away_code`/`home_code`) rather than a fixed table,
 as a safety net against future code drift (2026-07-11: retired the legacy `WAA` short code for
