@@ -22,14 +22,17 @@ Two things happened:
 
 Worst text/surface contrast pairing across the new palette is 6.6:1.
 
-**Same day, second pass:** with every wash gone the portal read too flat, so
-`#rinklight` was added to `index.html` only — one fixed full-viewport layer, a wide
-radial anchored off the top edge plus a top-to-bottom linear tail. It is built purely
-from `--panel` (`rgba(28,40,54,…)`), so it is the card colour and nothing else: no
-second hue, no animation. It peaks around `#141c28`, deliberately capped below
-`--panel`, so a card always sits a visible step above the field. Do NOT let this creep
-back toward two blobs of different hues — that is exactly what was removed. `ops/` was
-left flat; it has no hero identity to support.
+**Same day, second pass:** with every wash gone the portal read too flat, so a masthead
+gradient went back into `index.html` only, as `header.hero::before` — the same slot the
+orbs used to occupy. It is built purely from `--panel` (`rgba(28,40,54,…)`), so it is the
+card colour and nothing else: no second hue, no animation.
+
+**It is deliberately CONTAINED to the hero.** `header.hero` has `overflow:hidden`, so the
+gradient stops at the masthead and everything below the fold stays flat `--bg`. A
+full-viewport `#rinklight` layer was tried first and Mat rejected it — he wants the
+gradient in the masthead only. Do not lift this onto `body` or a fixed layer.
+
+`ops/` was left flat; it has no hero identity to support.
 
 Design exploration that led here lives in the project folder, not in git:
 `Portal Background Options/` (four directions), `Sheet Variants/` (four takes on the cold

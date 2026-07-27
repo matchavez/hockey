@@ -25,28 +25,23 @@
     font-family:Inter,-apple-system,"SF Pro Text",Segoe UI,Roboto,sans-serif;
     font-feature-settings:"ss01" 1,"ss02" 1; line-height:1.5; }
 
-  /* Rink light (2026-07-27) — the replacement for the two drifting radial orbs
-     that were deleted earlier the same day. One source, anchored off the top
-     edge, spanning the full width, so it reads as ambient light rather than a
-     blob floating mid-canvas. Built from --panel so it is the card colour and
-     nothing else: no second hue, no animation, nothing to drift.
-     Capped below --panel (peaks around #19242f) so a card always sits a step
-     above the field, including at the very top of the page. */
-  #rinklight{ position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background:
-      radial-gradient(2400px 1500px at 50% -420px,
-        rgba(28,40,54,.95) 0%, rgba(28,40,54,.58) 32%,
-        rgba(28,40,54,.26) 60%, rgba(28,40,54,0) 88%),
-      linear-gradient(180deg, rgba(28,40,54,.32) 0%,
-        rgba(28,40,54,.12) 56%, rgba(28,40,54,0) 100%); }
   button,input{ font:inherit; font-feature-settings:inherit; }
   a{ color:inherit; text-decoration:none; }
   .wrap{ max-width:1080px; margin:0 auto; padding:0 16px; }
 
-  /* hero — flat. The drifting radial wash was removed 2026-07-27; the
-     lifted panel ramp carries the depth instead. */
+  /* hero — masthead gradient, contained (2026-07-27). Replaces the two
+     drifting radial orbs that were deleted the same day. Built purely from
+     --panel, so it is the card colour and nothing else: no second hue, no
+     animation. It lives INSIDE header.hero (which clips it), so the page
+     below the fold stays flat --bg — that containment is the point, don't
+     lift this onto body or a fixed layer. */
   header.hero{ padding:22px 0 18px; border-bottom:1px solid var(--line);
     position:relative; overflow:hidden; }
+  header.hero::before{ content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(1500px 460px at 50% -70px,
+        rgba(28,40,54,1) 0%, rgba(28,40,54,.52) 48%, rgba(28,40,54,0) 84%),
+      linear-gradient(180deg, rgba(28,40,54,.62) 0%, rgba(28,40,54,0) 100%); }
   .hero .wrap{ position:relative; display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; }
   .hero .l{ min-width:0; flex:1 1 380px; }
   .eyebrow{ display:flex; align-items:center; gap:10px; font-size:11px; font-weight:800;
@@ -198,7 +193,6 @@
 </style>
 </head>
 <body>
-<div id="rinklight" aria-hidden="true"></div>
 <script src="nav.js" data-root="."></script>
 
 <header class="hero">
