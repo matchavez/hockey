@@ -14,7 +14,7 @@ h1{font-size:21px;font-weight:800;}
 h1 small{color:var(--dim);font-weight:500;font-size:13px;margin-left:8px;}
 .sub{color:var(--dim);font-size:13px;margin:4px 0 16px;}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;position:sticky;top:0;
-     background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line);}
+     background:var(--bg);padding:10px 0;z-index:6;border-bottom:1px solid var(--line);}
 input,select,button{font:500 13px -apple-system,Inter,sans-serif;color:var(--txt);background:#0e1116;
      border:1px solid var(--line);border-radius:7px;padding:6px 10px;}
 input.name-field,input.phon-field{width:100%;background:#181c24;}
@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
       border-radius:10px;overflow:hidden;}
 th{font-size:10.5px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;
    text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;
-   top:53px;background:var(--card);z-index:4;}
+   top:var(--barh,53px);background:var(--card);z-index:4;}
 td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:13px;}
 tr.hidden{display:none;}
 tr.reviewed{background:rgba(54,211,153,.05);}
@@ -93,6 +93,20 @@ const teams = [...new Set(rowsState.map(r => r.league.toUpperCase()+' '+r.team))
 teams.forEach(t => { const o=document.createElement('option'); o.value=t; o.textContent=t; teamFilter.appendChild(o); });
 
 document.getElementById('genstamp').textContent = 'generated ' + ("2026-07-27" || '');
+
+// The table header is sticky right below the filter bar, but the bar's
+// height isn't fixed (it wraps to two lines on narrower viewports/zoom
+// levels), so a hardcoded px offset drifts out of sync and the header ends
+// up overlapping a table row instead of sitting flush beneath the bar --
+// looked like a ghosted double row. Measure the bar's real height instead
+// and re-measure on resize.
+function syncBarHeight() {
+  const barEl = document.querySelector('.bar');
+  document.documentElement.style.setProperty('--barh', barEl.offsetHeight + 'px');
+}
+syncBarHeight();
+window.addEventListener('resize', syncBarHeight);
+new ResizeObserver(syncBarHeight).observe(document.querySelector('.bar'));
 
 function render() {
   const q = document.getElementById('search').value.trim().toLowerCase();
