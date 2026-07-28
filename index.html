@@ -212,7 +212,7 @@
        hang off the same fixture, so they're one card now, with the
        esportsdesk game code in a pill. Replaces three separate sections. -->
   <section id="gameday">
-    <div class="sec-head"><img class="sec-thumb" src="https://matchavez.com/nzihl-broadcast-assets/thumbs/live_game_summary.png" alt=""><span class="sec-txt"><h2>Game Day <span class="chip"><span class="dot"></span>Auto</span></h2><span class="sub">This week's fixtures from the roster pipeline · Game Summary, Scoring Leaders &amp; Combined Lineups per game</span></span></div>
+    <div class="sec-head"><img class="sec-thumb" src="https://matchavez.com/nzihl-broadcast-assets/thumbs/live_game_summary.png" alt=""><span class="sec-txt"><h2>Game Day <span class="chip"><span class="dot"></span>Auto</span></h2><span class="sub">Upcoming fixtures from the roster pipeline (incl. playoff bracket as it locks in) · Game Summary, Scoring Leaders &amp; Combined Lineups per game</span></span></div>
     <div id="gameday-grid" class="grid g2"><div class="card"><p class="muted-note">Loading fixtures…</p></div></div>
   </section>
 
@@ -393,7 +393,14 @@ async function loadGameDay(){
     const games = [];
     data.forEach(d => { if(d && Array.isArray(d.games)) d.games.forEach(g => games.push({...g, league:d.league})); });
     const todayISO = nzTodayISO();
-    const fresh = games.filter(g => g.in_core_window !== false && daysPast(g.date || g.datetime, todayISO) <= STALE_CUTOFF_DAYS);
+    // 2026-07-28: dropped the in_core_window !== false requirement. That flag
+    // only means "inside the 4-day roster-PDF window" -- during playoffs the
+    // manifest's wider 11-day lookahead already carries confirmed bracket
+    // games (semis etc.) further out than 4 days, and there's no reason to
+    // hide a real, scheduled game from the portal just because its roster
+    // PDF hasn't been generated yet. STALE_CUTOFF_DAYS still hides anything
+    // that's aged into the past.
+    const fresh = games.filter(g => daysPast(g.date || g.datetime, todayISO) <= STALE_CUTOFF_DAYS);
     if(!fresh.length){
       el.innerHTML = `<div class="game card" style="opacity:.55"><div class="day">No games this week</div>
         <div class="match">Check back closer to the next fixture</div></div>`;
