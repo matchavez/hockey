@@ -375,7 +375,10 @@ document.getElementById('asset-grid').innerHTML = [
 ].map(assetCard).join('');
 
 /* ---------- GAME DAY ---------- */
-const STALE_CUTOFF_DAYS = 2;
+// 2026-07-28: tightened 2->1 at Mat's request ("lose the games from the
+// 26th") -- with today=Jul 28, daysPast==2 for a Jul 26 game, so a
+// cutoff of 2 still kept it visible one day longer than wanted.
+const STALE_CUTOFF_DAYS = 1;
 const nzTodayISO = () => new Date().toLocaleDateString('en-CA', {timeZone:'Pacific/Auckland'});
 const daysPast = (isoDate, todayISO) =>
   Math.round((new Date(todayISO+'T00:00:00Z') - new Date((isoDate||'').slice(0,10)+'T00:00:00Z')) / 86400000);
