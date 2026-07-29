@@ -77,6 +77,8 @@ Do not retrofit these into 2026. Survive-not-rebuild through the playoffs.
 - A real test harness. There is zero persisted or CI coverage on any client-side rendering code.
 - Alerting on the six scheduled pipelines. They're all green today and nothing would tell us if they stopped.
 - Per-club Singular scorebug mapping, if the combined-overlay approach survives at all. See the design note below.
+- **Overlay control channel is a casual deterrent, not real access control.** The Cloudflare Worker `CONTROL_TOKEN` and the `lowerthirds/` password gate are both visible in public page source (static GitHub Pages), so anyone who inspects the page has both. The 2026-07-20 exposure audit called this deliberate and informed, not an oversight, and confirmed no rotation was needed on that basis, but it still isn't real access control. Worth a proper auth model in 2027 instead of carrying this forward as-is.
+- **Penalty/activity banner never names the team in copy, even when parsing works correctly.** Team identity currently rests entirely on bar colour and crest. Flagged 2026-07-25 alongside that session's team-matching fix as a smaller, not-yet-actioned gap. Add the team name to the banner copy itself in the rebuild rather than relying on colour/crest recognition.
 
 ## Owed conversations
 
