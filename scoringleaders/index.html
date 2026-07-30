@@ -19,7 +19,14 @@ if (new URLSearchParams(location.search).get('bg') === 'opaque') {
 @font-face{font-family:'Inter';font-style:italic;font-weight:100 900;font-display:swap;src:url('../assets/fonts/InterVariable-Italic.woff2') format('woff2');}
 :root{ --bg:#0b0b0d; --fg:#f4f6fa; --sub:#c3c9d4; --dim:#878d99; }
 *{box-sizing:border-box;margin:0;padding:0;}
-html,body{background:#000;font-family:Inter,-apple-system,Segoe UI,sans-serif;font-feature-settings:"tnum" 1,"cv05" 1;-webkit-font-smoothing:antialiased;}
+html,body{background:transparent;font-family:Inter,-apple-system,Segoe UI,sans-serif;font-feature-settings:"tnum" 1,"cv05" 1;-webkit-font-smoothing:antialiased;}
+/* 2026-07-30 (Mat): was solid #000 -- while #stage sits at opacity:0 pre-ready
+   (see the comment above #stage.ready), that opaque black was the ONLY thing
+   painted, blacking out the live camera underneath for however long a load or
+   retry loop takes. Transparent here fixes exactly that and nothing else --
+   #stage keeps its own explicit background:var(--bg) once .ready lands, so
+   the rendered graphic itself is pixel-identical to before. bg=opaque mode
+   was already transparent at this layer (see the rule below), unaffected. */
 html.bg-opaque, html.bg-opaque body{background:transparent;}
 html.bg-opaque{--bg:rgba(9,9,11,.92);}
 html.bg-opaque #stage{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);}
