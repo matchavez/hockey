@@ -29,7 +29,7 @@
     {lg:"nzihl", tla:"MKO", slug:"auckland-mako",         nm:"Auckland Mako",         nick:"Mako",       logo:"Auckland Mako 2000x2000.png",    up:"Auckland Mako",         dvd:"AucklandMako",        roster:"nzihl-broadcast-rosters",  active:false},
     {lg:"nzihl", tla:"SCS", slug:"skycity-stampede",      nm:"SkyCity Stampede",      nick:"Stampede",   logo:"Skycity Stampede 2000x2000.png", up:"SkyCity Stampede",      dvd:"SkyCityStampede",     roster:"nzihl-broadcast-rosters",  active:true},
     {lg:"nzwihl", tla:"AST", slug:"auckland-steel",        nm:"Auckland Steel",        nick:"Steel",      logo:"Auckland-Steel-White.png",       up:"Auckland Steel",        dvd:"AucklandSteel",        roster:"nzwihl-broadcast-rosters", active:true},
-    {lg:"nzwihl", tla:"CIN", slug:"canterbury-inferno",    nm:"Canterbury Inferno",    nick:"Inferno",    logo:"Inferno-White.png",              up:"Canterbury Inferno",    dvd:"CanterburyInferno",    roster:"nzwihl-broadcast-rosters", active:true},
+    {lg:"nzwihl", tla:"INF", slug:"canterbury-inferno",    nm:"Canterbury Inferno",    nick:"Inferno",    logo:"Inferno-White.png",              up:"Canterbury Inferno",    dvd:"CanterburyInferno",    roster:"nzwihl-broadcast-rosters", active:true},
     {lg:"nzwihl", tla:"DTW", slug:"dunedin-thunder-women", nm:"Dunedin Thunder Women", nick:"Thunder",    logo:"thunder-women-white.png",        up:"Dunedin Thunder Women", dvd:"DunedinThunderWomen",  roster:"nzwihl-broadcast-rosters", active:true},
     {lg:"nzwihl", tla:"WLD", slug:"wakatipu-wild",         nm:"Wakatipu Wild",         nick:"Wild",       logo:"Wakatipu-wild-white.png",        up:"Wakatipu Wild",         dvd:"WakatipuWild",         roster:"nzwihl-broadcast-rosters", active:true},
   ];

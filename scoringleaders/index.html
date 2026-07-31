@@ -170,7 +170,7 @@ const REG = {
  "675635":{code:"SCS", ink:"#FAC805", dark:"#162543", logo:"Skycity Stampede 2000x2000.png",   venue:"Queenstown Ice Arena", name:"SkyCity Stampede"},
  "674109":{code:"BSW", ink:"#C2455A", dark:"#441620", logo:"Botany Swarm 2000x2000.png",       venue:"Paradice Botany", name:"Botany Swarm"},
  "675636":{code:"AST", ink:"#9FB6C8", dark:"#18263E", logo:"Auckland-Steel-White.png",         venue:"Paradice Avondale", name:"Auckland Steel"},
- "675637":{code:"CIN", ink:"#E0564E", dark:"#550000", logo:"Inferno-White.png",                venue:"Alpine Ice Centre", name:"Canterbury Inferno"},
+ "675637":{code:"INF", ink:"#E0564E", dark:"#550000", logo:"Inferno-White.png",                venue:"Alpine Ice Centre", name:"Canterbury Inferno"},
  "675638":{code:"DTW", ink:"#1E9E63", dark:"#012C1E", logo:"thunder-women-white.png",          venue:"Dunedin Ice Stadium", name:"Dunedin Thunder Women"},
  "675639":{code:"WLD", ink:"#FAC805", dark:"#162543", logo:"Wakatipu-wild-white.png",          venue:"Queenstown Ice Arena", name:"Wakatipu Wild"},
 };
@@ -483,7 +483,7 @@ const LOGO_TIMEOUT_MS = 1500;
 const PHOTO_MANIFEST_URL = "https://raw.githubusercontent.com/matchavez/nzihl-player-photos/main/manifest.json";
 const PHOTO_BASE = "https://raw.githubusercontent.com/matchavez/nzihl-player-photos/main/";
 const CODE_LEAGUE = {ADM:"nzihl",BSW:"nzihl",CRD:"nzihl",DUN:"nzihl",MKO:"nzihl",SCS:"nzihl",
-                      AST:"nzwihl",CIN:"nzwihl",DTW:"nzwihl",WLD:"nzwihl"};
+                      AST:"nzwihl",INF:"nzwihl",DTW:"nzwihl",WLD:"nzwihl"};
 const TEAMID_CODE = Object.fromEntries(Object.entries(REG).map(([id,v])=>[id,v.code]));
 let _photoManifestCache=null, _photoManifestT=0;
 async function getPhotoManifest(){

@@ -169,7 +169,7 @@ const REG={
  // Swarm: Swarm Rose #C2455A (lightened Swarm Maroon #782738 for legibility on the dark stage; ~3.9:1, matches Admiral Blue) — Mat's call 2026-06-30.
  "674109":{code:"BSW", ink:"#C2455A", dark:"#441620", logo:"Botany Swarm 2000x2000.png", venue:"Paradice Botany"},
  "675636":{code:"AST", ink:"#9FB6C8", dark:"#18263E", logo:"Auckland-Steel-White.png", venue:"Paradice Avondale"},
- "675637":{code:"CIN", ink:"#E0564E", dark:"#550000", logo:"Inferno-White.png", venue:"Alpine Ice Centre"},
+ "675637":{code:"INF", ink:"#E0564E", dark:"#550000", logo:"Inferno-White.png", venue:"Alpine Ice Centre"},
  "675638":{code:"DTW", ink:"#1E9E63", dark:"#012C1E", logo:"thunder-women-white.png", venue:"Dunedin Ice Stadium"},
  "675639":{code:"WLD", ink:"#FAC805", dark:"#162543", logo:"Wakatipu-wild-white.png", venue:"Queenstown Ice Arena"},
  // Auckland Mako (NZIHL men) — STOOD DOWN for 2026 (no games), so there's no teamID to key
@@ -397,7 +397,7 @@ function loadImage(src, timeoutMs){
 const PHOTO_MANIFEST_URL = "https://raw.githubusercontent.com/matchavez/nzihl-player-photos/main/manifest.json";
 const PHOTO_BASE = "https://raw.githubusercontent.com/matchavez/nzihl-player-photos/main/";
 const CODE_LEAGUE = {ADM:"nzihl",BSW:"nzihl",CRD:"nzihl",DUN:"nzihl",MKO:"nzihl",SCS:"nzihl",
-                      AST:"nzwihl",CIN:"nzwihl",DTW:"nzwihl",WLD:"nzwihl"};
+                      AST:"nzwihl",INF:"nzwihl",DTW:"nzwihl",WLD:"nzwihl"};
 const TEAMID_CODE = Object.fromEntries(Object.entries(REG).map(([id,v])=>[id,v.code]));
 let _photoManifestCache=null, _photoManifestT=0;
 async function getPhotoManifest(){
