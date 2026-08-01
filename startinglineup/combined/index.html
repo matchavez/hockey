@@ -115,9 +115,17 @@ html,body{margin:0;padding:0;background:transparent;overflow:hidden;
    two-line treatment as the Up Next overlay (city/league line white,
    club-name line in the team's colour) -- these are hardcoded per team
    in TEAMS[...].lines, copied verbatim from Up Next Overlay/overlay.py's
-   own TEAMS registry so the wording/line-breaks match exactly (e.g.
-   "Dunedin Thunder Women" -> DUNEDIN / THUNDER, dropping "Women", same
-   as the overlay). */
+   own TEAMS registry so the wording/line-breaks match exactly.
+   2026-08-01 CORRECTION: overlay.py's own thunder_w entry had been wrong
+   since it was first written -- lines:["DUNEDIN","THUNDER"], missing
+   "WOMEN" -- so this page inherited the same wrong team name (rendered
+   as the men's "DUNEDIN THUNDER"). Fixed here to lines:["DUNEDIN",
+   "THUNDER WOMEN"] alongside the upstream overlay.py fix. Checked: at
+   36px/weight 700/letter-spacing .04em, "THUNDER WOMEN" measures ~350px,
+   comfortably inside .hdrTeam's 480px max-width/nowrap/ellipsis box (no
+   CSS change needed here, unlike the PIL renderers where this same text
+   change required a font-size override to clear a tighter collision
+   budget -- see nzihl_upnext_overlay project memory). */
 /* 2026-07-15: logo +8% (72->78px) per Mat's ask.
    2026-07-16: +~15% again (78->90px) per Mat's "all team logos" ask --
    still fits comfortably inside the 128px header height (centered via
@@ -566,7 +574,7 @@ const TEAMS = {
  "auckland-mako":         {id:null, code:"MKO", league:"nzihl",  name:"Auckland Mako",         lines:["AUCKLAND","MAKO"],      ink:"#62656A", dark:"#202222", logo:"Auckland Mako 2000x2000.png", hdrAccent:"#BEC8D2", hdrLine2:"#CAD4DE"},
  "auckland-steel":        {id:675636, code:"AST", league:"nzwihl", name:"Auckland Steel",        lines:["AUCKLAND","STEEL"],     ink:"#9FB6C8", dark:"#18263E", logo:"Auckland-Steel-White.png", hdrAccent:"#96A6BC", hdrLine2:"#B2C0D2"},
  "canterbury-inferno":    {id:675637, code:"INF", league:"nzwihl", name:"Canterbury Inferno",    lines:["CANTERBURY","INFERNO"], ink:"#E0564E", dark:"#550000", logo:"Inferno-White.png", textInk:"#FF6A13", hdrAccent:"#FFB347", hdrLine2:"#FFBA5C"},
- "dunedin-thunder-women": {id:675638, code:"DTW", league:"nzwihl", name:"Dunedin Thunder Women", lines:["DUNEDIN","THUNDER"],    ink:"#1E9E63", dark:"#012C1E", logo:"thunder-women-white.png", textInk:"#FDAD19", hdrAccent:"#FDAD19", hdrLine2:"#FDB42A"},
+ "dunedin-thunder-women": {id:675638, code:"DTW", league:"nzwihl", name:"Dunedin Thunder Women", lines:["DUNEDIN","THUNDER WOMEN"],    ink:"#1E9E63", dark:"#012C1E", logo:"thunder-women-white.png", textInk:"#FDAD19", hdrAccent:"#FDAD19", hdrLine2:"#FDB42A"},
  "wakatipu-wild":         {id:675639, code:"WLD", league:"nzwihl", name:"Wakatipu Wild",         lines:["WAKATIPU","WILD"],      ink:"#FAC805", dark:"#162543", logo:"Wakatipu-wild-white.png", hdrAccent:"#1D3056", hdrLine2:"#1D3056", hdrLine2Stroke:"#FFFFFF"},
 };
 
