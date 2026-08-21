@@ -879,7 +879,13 @@ async function resolveTarget(){
   //   skycity-stampede, auckland-steel, canterbury-inferno, dunedin-thunder-women, wakatipu-wild …)
   const slugTeam = slug(team || "canterbury-red-devils");   // default: Red Devils
   // Fallback gameids for games the pipeline hasn't filled yet (manifest gameid=null); self-clears when gm.gameid arrives.
-  const KNOWN_GIDS = { "Botany Swarm|Pure NZ Admirals|2026-06-28": 2519938 };
+  const KNOWN_GIDS = {
+    "Botany Swarm|Pure NZ Admirals|2026-06-28": 2519938,
+    // 2026-08-21 Grand Final: same non-sequential playoff-gameid gap as summary/index.html --
+    // see that file's comment + Claude/Memory/nzihl_activity_banner.md for the RCA. Remove
+    // once the roster pipeline's manifest picks up the real gameid for this game.
+    "Dunedin Thunder|SkyCity Stampede|2026-08-21": 2557890,
+  };
   const cands=[];
   for(const m of MANIFESTS){
     const data=await getJSONRetry(m.url);

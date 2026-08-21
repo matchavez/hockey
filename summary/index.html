@@ -701,7 +701,17 @@ async function resolve(){
   // Fallback gameids for games the roster pipeline hasn't filled yet (manifest gameid=null) —
   // without this a team whose only current game has a null id resolves to "No game found".
   // Keyed "away|home|date"; self-clears once the pipeline publishes the id (gm.gameid wins).
-  const KNOWN_GIDS = { "Botany Swarm|Pure NZ Admirals|2026-06-28": 2519938 };
+  const KNOWN_GIDS = {
+    "Botany Swarm|Pure NZ Admirals|2026-06-28": 2519938,
+    // 2026-08-21 Grand Final: esportsdesk allocated playoff gameids from a completely
+    // different, non-sequential block (2557890) instead of continuing the regular-season/
+    // semifinal block (2519900s) the roster pipeline's probe expects -- see
+    // Claude/Memory/nzihl_activity_banner.md and nzihl_game_summary_project.md for the RCA.
+    // Manifest scrape ran before tonight's box-score link existed, so gm.gameid is null and
+    // will stay null until the pipeline's next run picks it up. Hardcoded here so the page
+    // is correct now instead of waiting on that scrape. Remove once gm.gameid is populated.
+    "Dunedin Thunder|SkyCity Stampede|2026-08-21": 2557890,
+  };
   // LAST_GAME: per-team floor fallback = the gameid of the LAST game each team actually
   // PLAYED. Used only when the live manifests yield no candidate (team idle this round /
   // not in the current boxscores.json) so a slug NEVER resolves to "No game found".
