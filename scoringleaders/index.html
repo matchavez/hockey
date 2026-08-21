@@ -278,7 +278,15 @@ function top3(rows){
   return rows.slice().sort((x,y)=> (y.pts-x.pts) || (y.g-x.g) || (x.jersey-y.jersey)).slice(0,3);
 }
 function statsURL(teamID, clientid, leagueid){
-  return `${STATS_URL}?clientid=${clientid}&leagueid=${leagueid}&teamid=${teamID}&printPage=1&_=${Date.now()}`;
+  // showGameType=0 = esportsdesk's "Overall" scope (regular season + playoffs
+  // combined), confirmed 2026-08-22 against the site's own Regular Season /
+  // Playoff / Overall tabs. Without it, stats_1team.cfm silently defaults to
+  // Regular Season only -- during the playoffs that under-counts every stat
+  // on this page (verified live: Cole Beckstead showed 40 PTS instead of the
+  // correct 50 PTS once semifinal + Grand Final games are included). Same
+  // table markup and playerID-link structure as the unscoped URL, so the
+  // existing header-driven parser needs no other changes.
+  return `${STATS_URL}?clientid=${clientid}&leagueid=${leagueid}&teamid=${teamID}&printPage=1&showGameType=0&_=${Date.now()}`;
 }
 
 // ---- descriptor lines, sourced from the season data warehouse ------------
