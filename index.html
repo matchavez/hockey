@@ -386,6 +386,18 @@ const BOXSCORE_SOURCES = [
   "https://raw.githubusercontent.com/matchavez/nzihl-broadcast-rosters/main/boxscores.json",
   "https://raw.githubusercontent.com/matchavez/nzwihl-broadcast-rosters/main/boxscores.json",
 ];
+// Manual override for games whose box-score gameid the manifest hasn't picked up yet
+// (esportsdesk allocates the id only once a box-score link exists, so a manifest scrape
+// that runs before that happens records gameid: null). Keyed "away|home|date", same
+// convention as the KNOWN_GIDS blocks in summary/index.html and activity-banner/index.html.
+// Remove an entry once the manifest's own gm.gameid picks up the real value.
+const KNOWN_GIDS = {
+  // 2026-08-21 Grand Final Game 1: esportsdesk allocated this game's id from an isolated,
+  // non-sequential block (2557890) instead of the expected sequential playoff block, and
+  // the 07:00 NZST scrape ran before the box-score link existed. See
+  // Claude/Memory/nzihl_2027_rebuild_plan.md for the full RCA.
+  "Dunedin Thunder|SkyCity Stampede|2026-08-21": 2557890,
+};
 const mlg = name => { const t = byName[name]; return t ? `<img class="mlg" loading="lazy" src="${logoUrl(t)}" alt="">` : ''; };
 async function loadGameDay(){
   const el = document.getElementById('gameday-grid');
@@ -414,7 +426,7 @@ async function loadGameDay(){
       {weekday:'short',day:'numeric',month:'short',timeZone:'Pacific/Auckland'}); }catch(_){ return g.date; } };
     el.innerHTML = fresh.map(g => {
       const w = (g.league||'').toUpperCase().startsWith('NZW');
-      const gid = g.gameid || null;
+      const gid = g.gameid || KNOWN_GIDS[[g.away, g.home, (g.date||g.datetime||"").slice(0,10)].join("|")] || null;
       const wq = w ? '&w=1' : '';
       const ht = byName[g.home], at = byName[g.away];
       const gpill = gid ? `<span class="gcode"><b>G</b>${gid}</span>` : `<span class="gcode"><b>G</b>TBC</span>`;
