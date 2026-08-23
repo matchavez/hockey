@@ -1,5 +1,38 @@
 # memory.md — matchavez/hockey
 
+## Playoffs + Grand Final, Aug 2026 (season close-out sync, 2026-08-24)
+
+- **Canterbury Inferno's short code renamed `CIN` → `INF`, 2026-07-31**, across every overlay's
+  `REG` copy (`activity-banner/`, `scorebug-l3/`, `ticker/`, `scoringleaders/`). The team
+  registry table in "Shared infrastructure" below reflects `INF` — if you see `CIN` used as a
+  *current* code anywhere else in this repo, it's stale, flag it.
+- **`KNOWN_GIDS` override convention** — a small hardcoded gameid map used when esportsdesk's
+  box-score link resolution lags a game's actual start (the roster pipeline's manifest scrape
+  runs at 07:00 NZST and can beat the box-score link into existence, or playoff gameids land in
+  a non-sequential block the probe doesn't expect). First needed for Grand Final Game 1
+  (2026-08-21): esportsdesk allocated that gameid from block `2557890` instead of continuing the
+  regular-season/semifinal `2519900s` block, so `summary/index.html`, `activity-banner/index.html`
+  and the portal (`index.html`) were all silently resolving to the wrong game until each got the
+  same manual override. Same pattern as `scoringleaders/`'s `MANUAL_DESCR` map (see that
+  section) — check all three/four consumer pages stay in sync if this convention gets used again.
+- **`showGameType=0` ("Overall") required on `stats_1team.cfm` once playoffs start** —
+  `scoringleaders/` was silently under-counting every stat during the semis/Grand Final because
+  the endpoint defaults to Regular-Season-only scope with no `showGameType` param. See
+  `scoringleaders/` section below for the fix commit and a live example of the undercount.
+- **Combined Starting Lineups had the same "Thunder Women" truncation bug as
+  `nzihl-broadcast-assets`'s PIL renderers** (2026-08-01, `e70fb18`) — `startinglineup/combined/`
+  had `TEAMS['dunedin-thunder-women'].lines` as `["DUNEDIN","THUNDER"]`, missing "WOMEN", copied
+  verbatim from Up Next Overlay's registry which had the same bug at the source. Fixed to
+  `["DUNEDIN","THUNDER WOMEN"]`; measured against the `.hdrTeam` layout budget (max-width 480px)
+  before shipping — fits with no CSS change, unlike the PIL renderers which needed a font-size
+  override for the same text. Repo-wide grep for the `lines:[` pattern confirmed this was the
+  only file using that two-line lockup, so no other instances needed the same fix.
+- **Portal roster-freshness window tightened `STALE_CUTOFF_DAYS` 2 → 1** (`cb92297`) and stopped
+  hiding playoff games behind the 4-day PDF window (`74ff82d`) — both landed before the Grand
+  Final. Relevant if the portal's roster widget looks like it's hiding a game that should be
+  showing: check this constant and the release-vs-pinned-PDF distinction in
+  `nzihl-broadcast-rosters`/`hockeyrosters` before assuming it's a bug.
+
 ## Club field — the team-page background (2026-07-27)
 
 `team/index.html` paints `#clubfield`, a fixed `z-index:-1` full-window layer, at
@@ -174,8 +207,10 @@ no 2026 games).
   `https://raw.githubusercontent.com/matchavez/{nzihl,nzwihl}-broadcast-rosters/main/boxscores.json`
   — fields: `date, time, datetime(+12:00), away, home, away_code, home_code, venue, gameid,
   boxscore_url, in_core_window`. Selection: soonest game ≥ now−5h, else most recent with a gameid.
-- **Season data warehouse** (matchavez/nzihl-season-data, nightly cron 16:30 UTC + `workflow_dispatch`,
-  full contract/gotchas in that repo's own README):
+- **Season data warehouse** (matchavez/nzihl-season-data — ran every 3 hours in-season, **paused
+  for the 2026 off-season as of 2026-08-24**, `workflow_dispatch` still works for a manual run;
+  full contract/gotchas in that repo's own README and memory.md, including a known gap where the
+  Grand Final and the NZWIHL playoff weekend never made it into the warehouse):
   `https://raw.githubusercontent.com/matchavez/nzihl-season-data/main/{nzihl,nzwihl}.json` — every
   **completed** game (gameid, date, away/home line scores + SOG/PP/PIM, goals, pens, goalies,
   `finalType`), plus a `derived` block (`last5`, `streak`, `head_to_head`, `player_game_logs`) computed
@@ -194,9 +229,13 @@ no 2026 games).
   | 675635 | SCS | SkyCity Stampede | `#FAC805` | `#162543` | `Skycity Stampede 2000x2000.png` |
   | 674109 | BSW | Botany Swarm | `#F7AF28` | `#441620` | `Botany Swarm 2000x2000.png` |
   | 675636 | AST | Auckland Steel | `#9FB6C8` | `#18263E` | `Auckland-Steel-White.png` |
-  | 675637 | CIN | Canterbury Inferno | `#E0564E` | `#550000` | `Inferno-White.png` |
+  | 675637 | INF | Canterbury Inferno | `#E0564E` | `#550000` | `Inferno-White.png` |
   | 675638 | DTW | Dunedin Thunder Women | `#1E9E63` | `#012C1E` | `thunder-women-white.png` |
   | 675639 | WLD | Wakatipu Wild | `#FAC805` | `#162543` | `Wakatipu-wild-white.png` |
+
+  Canterbury Inferno's short code was `CIN` in code and in this table until it was renamed to
+  `INF` across every overlay's `REG` copy on 2026-07-31 — if you see `CIN` anywhere outside a
+  dated historical note below, it's stale.
 
   Logos base: `https://matchavez.com/nzihl-broadcast-assets/assets/logos/` ·
   League marks: `.../nzihl-broadcast-assets/assets/league/NZIHL-White-2000.png` and
@@ -403,8 +442,13 @@ Polling: box score 12s, leaders/FINAL-check every 5th poll, auto-stop 3h15m (`RU
   `admin.esportsdesk.com/media/leagues/6795/graphics/<FirstnameLastname>.jpg`, no fallback shown
   on 404). Names render "F. Surname".
 - **Singular output is PER-BROADCAST, not per-team:** `BUGMAP` has only Christchurch
-  (`7wvd7ZPATlYl3NoLxtxmkF` — Red Devils + Inferno). **TODO: fill each other club's output id
-  (or pass `?bug=<id|url>`) before publishing that club's scorebug/ticker page.**
+  (`7wvd7ZPATlYl3NoLxtxmkF` — Red Devils + Inferno). **This is deliberate, not unfinished** —
+  Christchurch is the only venue running a YoloBox Extreme, whose "web" source accepts exactly
+  one URL, which is the entire reason `ticker/`, `scorebug/` and `scorebug-l3/` bundle the
+  Singular scorebug into the overlay at all. The other four venues run vMix and use the
+  transparent `activity-banner/` instead, with no BUGMAP entry needed. The `TODO @publish`
+  comments that used to imply an unfinished per-club map were deleted from source 2026-07-25 —
+  see `deferred.md`'s Settled section. Don't re-flag this as an open TODO.
 - Scorebug clip tuning: `?bs=scale,x,y,clipW,clipH[,cropX,cropY]` (defaults 0.78, 0, 0, 1000,
   172, 390, 500). Left white gap = raise cropX.
 - `?test=1`: per-club G/P demo buttons (`&team=<slug>` filters to one club); the CRD demo
@@ -540,7 +584,11 @@ totals don't move mid-game; same 3h15m auto-stop cap as every other live page).
 
 - **Selection:** live-fetch `stats_1team.cfm` for both teams (contract above) via the shared
   Worker, take each side's **top 3 by points** (points desc → goals desc → jersey asc — identical
-  rule to the roster PDF's skater ranking).
+  rule to the roster PDF's skater ranking). **Fetched with `showGameType=0` ("Overall"), not the
+  bare default (2026-08-21 fix, `fb93df3`)** — `stats_1team.cfm` silently defaults to
+  Regular-Season-only scope with no `showGameType` param, which under-counts every stat once
+  playoffs start. Caught live: Cole Beckstead showed 40 PTS instead of the correct 50 once both
+  semifinal games and the Grand Final were included. Same table markup, no other parser changes.
 - **Layout — 3 lines per player, deliberately equal font-size** (a locked-in simplification, not
   an oversight — re-differentiating any line's size should be an explicit ask, not a "fix"):
   1. Jersey (`.jnum`, `.75em`/weight 800, team ink colour, no `#` prefix) · position letter (same
@@ -565,6 +613,11 @@ totals don't move mid-game; same 3h15m auto-stop cap as every other live page).
   a goal/assist-split framing ("N of M points have come via goals" / "a pass-first playmaker") —
   Mat's verdict: it just restates the G/A/Pts numbers already on line 2, not a real insight. Don't
   reintroduce that category without an explicit ask.
+- **`MANUAL_DESCR` override map (2026-08-23, same convention as `KNOWN_GIDS` below)** — for a
+  feat `buildCandidates()` can't detect on its own, since `player_game_logs` only has per-game
+  totals, no period-level breakdown. First use: Samuel Loiselle's 3-goal period (all in the 2nd,
+  verified directly against the box score), forced to "Scored a Hat Trick in the 2nd Period",
+  winning over both the streak assignment and the general candidate pool.
 - Sources the season-form descriptor data from the **season data warehouse** (see Shared
   infrastructure above) — same repo the ticker's pregame preview uses, just a different slice
   (`derived.player_game_logs`) than the ticker's `derived.head_to_head`.
@@ -1086,11 +1139,13 @@ post-migration: no live `standings.cfm` fetch remains anywhere in them. Real-tim
 (goal/pen banners, live ticker recap, box score) untouched -- only the one-shot pregame fetch
 moved.
 
-**Known tradeoff (flagged to Mat, not blocking):** `nzihl-season-data` only updates nightly
-(16:30 UTC) -- a game played earlier the same day as tonight's broadcast may not be reflected in
-`derived.standings` yet, same freshness profile already accepted for H2H/last-meeting/streaks
-elsewhere in this repo. `workflow_dispatch` on that repo forces a same-day refresh if a specific
-broadcast needs tighter freshness.
+**Known tradeoff (flagged to Mat, not blocking) — superseded, see below:** at the time this was
+written `nzihl-season-data` only updated nightly (16:30 UTC), so a game played earlier the same
+day as tonight's broadcast might not be reflected in `derived.standings` yet, same freshness
+profile already accepted for H2H/last-meeting/streaks elsewhere in this repo. That cron was
+tightened to every 3 hours later the same day (2026-07-13, see that repo's memory.md) and is now
+paused entirely for the 2026 off-season (2026-08-24) — `workflow_dispatch` still forces a manual
+refresh if ever needed before next season.
 
 ## Recent focus (as of 2026-07-10/11)
 Team Scoring Leaders (`scoringleaders/`) just went through five iteration rounds ending in a Chrome-screenshot-confirmed final layout (fitPlayerText, styling, descriptor variety). Team page just gained a schedule/results widget (top-right of idcard). If resuming Scoring Leaders work, re-verify current live state first — this went through a lot of back-and-forth before landing.
