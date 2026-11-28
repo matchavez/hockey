@@ -84,13 +84,13 @@ A live scoreboard for any team — score, shots, period and clock — that autom
 
 The goal/penalty banner in action — team colours, player name, and the details. (This example was triggered through the page's own test button using real test data; the banner renders exactly as it would live.)
 
-**Exception:** the capture above happens to show the Canterbury Red Devils, because they're currently the only club — along with Canterbury Inferno, who share the same Christchurch broadcast — with a fully wired live scoreboard feed behind the banner. Every other team runs the identical page and gets the same banner and player features; it's only the live score readout that isn't connected for them yet. An older, banner-only version without Player Lower Third support also still exists for anyone who doesn't need the newer features.
+**Exception:** the capture above happens to show the Canterbury Red Devils, because they're currently the only club — along with Canterbury Inferno, who share the same Christchurch broadcast — with a fully wired live scoreboard feed behind the banner. Every other team runs the identical page and gets the same banner and player features; it's only the live score readout that isn't connected for them, and that is by design: the other venues run the transparent Activity Banner (below) over their own scoreboard. An older, banner-only version without Player Lower Third support also still exists for anyone who doesn't need the newer features.
 
 **Live at:** `matchavez.com/hockey/scorebug-l3/?team=<team>` (older banner-only version at `matchavez.com/hockey/scorebug/?team=<team>`).
 
 ### Activity Banner
 
-The same automatic goal/penalty banner shown above, but built as its own transparent layer with no scoreboard baked in — so it can sit over whatever scoreboard system a venue is already running. Works for every team except Auckland Mako (who aren't playing games this season).
+The same automatic goal/penalty banner shown above, but built as its own transparent layer with no scoreboard baked in — so it can sit over whatever scoreboard system a venue is already running. Works for every team except Auckland Mako (stood down for 2026, with no games).
 
 **Live at:** `matchavez.com/hockey/activity-banner/?team=<team>`.
 
@@ -122,7 +122,7 @@ A full digital box score for the broadcast — team logos, running score, period
 
 ![Team Scoring Leaders](images/scoring-leaders.png)
 
-Shows each team's current top-3 point scorers head-to-head — photo, name, stats, and a short computed note about why they're worth watching (a hot streak, a league ranking, their share of the team's scoring). Still being actively fine-tuned round to round.
+Shows each team's current top-3 point scorers head-to-head — photo, name, stats, and a short computed note about why they're worth watching (a hot streak, a league ranking, their share of the team's scoring). It was fine-tuned round to round during the 2026 season.
 
 **Live at:** `matchavez.com/hockey/scoringleaders/?team=<team>`.
 
@@ -132,7 +132,7 @@ Shows each team's current top-3 point scorers head-to-head — photo, name, stat
 
 An evergreen "tonight's starting six" graphic for each team — forwards, defence and goalie on a simple rink diagram with player photos, numbers and positions. A director's control page lets someone set or change the lineup any time (lineups barely change game to game, so it just stays as last set).
 
-**Live at:** `matchavez.com/hockey/startinglineup/?team=<team>` (control page at `.../startinglineup/control/?team=<team>`).
+**Live at:** `matchavez.com/hockey/startinglineup/?team=<team>` (control page at `.../startinglineup/control/?team=<team>`, password-protected with the same password gate as the Player Lower Thirds page).
 
 ### Combined Starting Lineups
 
@@ -210,6 +210,18 @@ A companion testing dashboard that actually loads each live overlay for every cl
 
 **Live at:** `matchavez.com/hockey/graphicstests/`.
 
+### Ops
+
+The diagnostics hub, kept apart from the team assets. It links Pre-Flight, Graphics QA, the Warehouse, test versions of the overlays, the data repos and the Pronunciation Review page. The shared top bar (`nav.js`) on the Portal, league and team pages links to it.
+
+**Live at:** `matchavez.com/hockey/ops/`.
+
+### Pronunciation Review
+
+A shared sign-off page for how each player's name is said. It loads its data live, and its regenerate button asks the Cloudflare Worker to rebuild the Pronunciation Guide (see [`cloudflare.md`](cloudflare.md), Job 3). Team pages link the Pronunciation Guide from the roster row.
+
+**Live at:** `matchavez.com/hockey/ops/pronunciation-review/`.
+
 ---
 
 ## 4. Behind-the-scenes data (not visual, but everything above depends on it)
@@ -231,7 +243,8 @@ A quick reference for when things update on their own, and how to force a refres
 - **Season Data Warehouse** — `matchavez/nzihl-season-data`, workflow `build.yml`. Runs **8 times a day, roughly every 3 hours around the clock** (04:30, 07:30, 10:30, 13:30, 16:30, 19:30, 22:30, 01:30 NZST) — the most frequent job in the whole estate, so a just-finished game's data usually lands within a few hours, not overnight.
 - **Roster & Schedule Pipeline** — `matchavez/nzihl-broadcast-rosters` and `matchavez/nzwihl-broadcast-rosters`, workflow `build-rosters.yml` in both. Runs once daily, **~5:30am NZST** (times to clear before the 7am NZ "rosters are ready" promise, allowing for GitHub's own scheduling drift). Both leagues run on identical schedules but fully independently of each other.
 - **Player Photo Warehouse** — `matchavez/nzihl-player-photos`, workflow `build-photos.yml`. Runs once a week, **Friday mornings, 7am NZST**.
-- **Cloudflare Worker (live data proxy + control channel)** — not on a schedule; it's always-on infrastructure, not a batch job. See `cloudflare.md`.
+- **Cloudflare Worker (live data proxy + control channel + Pronunciation Guide regenerate trigger)** — not on a schedule; it's always-on infrastructure, not a batch job. See `cloudflare.md`.
+- **This repo's own workflows** (`matchavez/hockey`, not on a schedule): `check-consistency.yml` runs `scripts/check-surname-overrides.js` on each push that touches an overlay page, on pull requests, and by hand. It fails if the `SURNAME_OVERRIDES` or `PAREN_STRIPS` fallback differs between pages. `force-pages-build.yml` asks GitHub Pages for a fresh build on every push to `main`.
 
 **Every one of the four scheduled jobs above also supports a manual trigger** (GitHub → that repo → Actions tab → the workflow name → "Run workflow") — useful right after a game, or before a broadcast, without waiting for the next scheduled run.
 
@@ -239,4 +252,4 @@ A quick reference for when things update on their own, and how to force a refres
 
 ---
 
-*Every screenshot above was captured live off matchavez.com on 20 July 2026, using real data from that day (scores, players, and standings shown are genuine, not placeholders). Several of the live overlays are still being actively fine-tuned round to round (Team Scoring Leaders, Starting Lineups, and Player Lower Thirds in particular) — small visual details may have moved on since this was captured.*
+*Every screenshot above was captured live off matchavez.com on 20 July 2026, using real data from that day (scores, players, and standings shown are genuine, not placeholders). Several of the live overlays were fine-tuned round to round through the rest of the 2026 season (Team Scoring Leaders, Starting Lineups, and Player Lower Thirds in particular) — small visual details may have moved on since this was captured.*
