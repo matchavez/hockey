@@ -14,7 +14,7 @@ These are ready-made pictures — PNGs — that get pulled straight into the bro
 
 ![Standings graphic](images/standings.png)
 
-The league table, redrawn fresh every night. It shows every team's wins, overtime wins/losses, losses, goal difference and points, sorted the way the league actually ranks teams. A scheduled script checks the official league website every night at 2am, reads the current standings off it, and draws a new image — so the graphic is always accurate without Mat manually rebuilding it in Keynote like before. If the league site is briefly unreachable, it quietly falls back to the last good numbers rather than publishing something broken.
+The league table, redrawn fresh every night. It shows every team's wins, overtime wins/losses, losses, goal difference and points, sorted the way the league actually ranks teams. A scheduled script checks the official league website every night at 2am, reads the current standings off it, and draws a new image — so the graphic is always accurate without Mat manually rebuilding it in Keynote like before. If the league site cannot be read, the run skips that league: the last committed image stays in place and the run fails loudly (a red run in GitHub Actions) instead of publishing something broken. A hand-edited fallback exists in `build_standings.py`, but it is off unless someone turns it on.
 
 **Data comes from:** the official NZIHL/NZWIHL websites' standings pages.
 **Lives at:** `matchavez/nzihl-broadcast-assets` — hotlinked directly into broadcast software from `NZIHL_Standings.png` / `NZWIHL_Standings.png`.
@@ -26,7 +26,7 @@ The league table, redrawn fresh every night. It shows every team's wins, overtim
 A single-image season planner: the top 5 seeded teams in the league, each with their full 16-game schedule (played results and upcoming games) stacked underneath. Built from the same season data as the Standings graphic, so results always match what's shown elsewhere — this capture was generated fresh just now and reflects the actual current table.
 
 **Data comes from:** the season data warehouse (see section 4).
-**Lives at:** `matchavez/nzihl-broadcast-assets` (`Graphics/2026 Season/`).
+**Lives at:** project folder `Graphics/2026 Season/` (not in a repo; see section 5).
 
 ### Playoff Scenarios Graphic
 
@@ -48,7 +48,7 @@ A one-off "what needs to happen" graphic worked through by hand once the playoff
 
 ![Up Next overlay example](images/up-next-overlay.png)
 
-The animated "coming up next" graphic that plays over the stream-starting-soon countdown, showing the two teams about to play. Every possible matchup, both leagues, has already been pre-built (over 120 combinations) so there's no last-minute rendering before a broadcast — just grab the right file.
+The "coming up next" graphic that sits over the stream-starting-soon countdown, showing the two teams about to play. Every possible matchup, both leagues, has already been pre-built as transparent PNG stills (42 matchups, 114 files: three versions for each NZIHL matchup, two for each NZWIHL one), so there's no last-minute rendering before a broadcast. Just grab the right file.
 
 **Lives at:** `matchavez/nzihl-broadcast-assets` (`up-next/` — one folder per team, each with a one-click zip download); also linked from the Hockey Portal.
 
@@ -192,7 +192,7 @@ A simple downloads page for broadcast talent — one card per upcoming game with
 
 The single source of truth for every team's official colours, logo files, and typography — used to keep every graphic across every asset consistent. Includes a companion "hex cheat sheet" for quickly grabbing exact colour codes.
 
-**Lives at:** project folder `Style Guide/` (HTML + PDF versions), also linked from the Hockey Portal.
+**Lives at:** project folder `Style Guide/` (HTML + PDF versions), with copies at the root of `matchavez/nzihl-broadcast-assets` (`2026-nzihl-nzwihl-style-guide.html`, `2026-nzihl-nzwihl-style-guide.pdf` and `2026-nzihl-nzwihl-hex-cheat-sheet.html`); also linked from the Hockey Portal.
 
 ### Pre-Flight
 
@@ -238,6 +238,8 @@ These don't appear on screen themselves — they're the automatic data-gathering
 ## 5. Automation schedules & manual triggers
 
 A quick reference for when things update on their own, and how to force a refresh on demand if something looks stale. (Checked directly against each repo's live GitHub Actions workflow file on 20 July 2026, not just recalled from memory.)
+
+**Off-season pause:** every scheduled job in this section is paused for the 2026 off-season. The `schedule:` block is commented out in each workflow: `nzwihl-broadcast-rosters` since 2026-08-03, the other four since 2026-08-24. The times below are what runs once those blocks are turned back on. Manual runs still work.
 
 - **Standings Graphic** — `matchavez/nzihl-broadcast-assets`, workflow `update-standings.yml`. Runs automatically once a night, **2am NZST**.
 - **Season Data Warehouse** — `matchavez/nzihl-season-data`, workflow `build.yml`. Runs **8 times a day, roughly every 3 hours around the clock** (04:30, 07:30, 10:30, 13:30, 16:30, 19:30, 22:30, 01:30 NZST) — the most frequent job in the whole estate, so a just-finished game's data usually lands within a few hours, not overnight.

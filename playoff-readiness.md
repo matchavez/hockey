@@ -1,5 +1,7 @@
 # Playoff Readiness Audit — 2026-07-13
 
+> **Snapshot from 2026-07-13, kept as a record.** Some items below have moved on: `probe_ahead` is now 60 in both roster repos and the August playoff schedule format is handled (both 2026-07-28); `check-consistency.yml` now triggers on 7 overlay pages; every scheduled cron is paused for the 2026 off-season. Open items now live in `deferred.md`.
+
 Full operational audit of the NZIHL/NZWIHL broadcast-asset estate ahead of the regular-season
 close and playoffs. Covers every scheduled pipeline, every live broadcast overlay, and the
 producer pre-flight tool. Findings, fixes shipped, and open watch-items below.

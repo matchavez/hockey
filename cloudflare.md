@@ -114,7 +114,7 @@ Most pages also accept a `?worker=<url>` query-string override, useful for testi
 1. **Get the source.** It's all in `matchavez/nzihl-broadcast-assets/summary/`: `worker.js`, `wrangler.toml`, `DEPLOY.md`. Nothing needs to be rewritten — the same file supports a fresh deployment as-is.
 2. **Install wrangler** if the machine doing the deploy doesn't have it: `npm install -g wrangler`.
 3. **Decide the new Worker's name.** If it's a genuinely new Worker (new Cloudflare project, or Mat wants a clean slate), edit `wrangler.toml`'s `name = "blue-butterfly-aa69"` to the new name *before* deploying — this becomes the new `<name>.matchavez.workers.dev` URL. If it's just redeploying the same Worker (e.g. after an account issue), leave the name as-is.
-4. **Log in and deploy**, from inside `summary/`:
+4. **Log in and deploy**, starting from the repo root (the commands move into `summary/`):
    ```
    git pull                # always, first — a stale local clone has silently
                             # deployed an old worker.js before
@@ -133,7 +133,7 @@ Most pages also accept a `?worker=<url>` query-string override, useful for testi
    curl "https://<new-name>.matchavez.workers.dev/control/pure-nz-admirals"
    ```
    Should return `{"status":"idle","player":null,...}` — a fresh Durable Object's default state.
-7. **Point every consumer page at the new URL.** Update the `WORKER` constant in all 11 files listed in the table above (all in `matchavez/hockey`). There's no central config — it's a plain string baked into each page. Test with `?worker=<new-url>` on a couple of pages first if you want to confirm before committing to all of them.
+7. **Point every consumer page at the new URL.** Update the `WORKER` constant in every page listed in the table above (all in `matchavez/hockey`). There's no central config — it's a plain string baked into each page. Test with `?worker=<new-url>` on a couple of pages first if you want to confirm before committing to all of them.
 8. **Rotating the shared token (optional).** If `CONTROL_TOKEN` should change too, pick a new value and update it in the 4 files that carry it: `activity-banner/index.html`, `scorebug-l3/index.html`, `lowerthirds/index.html`, `startinglineup/control/index.html`. Not required for a Worker swap — only needed if the token itself is the thing being rotated.
 9. **Know what resets.** A new Worker means a new, empty set of Durable Objects — every team's Player Lower Thirds state and Starting Lineup will start blank again. That's expected and harmless (this is day-of-broadcast state, not season data), but worth setting lineups again before the first game on the new Worker rather than assuming they carried over.
 

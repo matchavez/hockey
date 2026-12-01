@@ -27,6 +27,6 @@ jobs:
   check-surname-overrides:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Diff SURNAME_OVERRIDES/PAREN_STRIPS fallbacks across all overlay pages
         run: node scripts/check-surname-overrides.js
